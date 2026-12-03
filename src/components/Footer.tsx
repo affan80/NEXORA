@@ -4,7 +4,7 @@ import { services } from "@/content/services";
 import { CopyEmail } from "./CopyEmail";
 import { LocalTime } from "./LocalTime";
 import { BackToTop } from "./BackToTop";
-import { Logo } from "./Logo";
+import { Lockup } from "./Logo";
 
 /** Closing block + link columns over a soft signal glow. Revealed from behind the page on desktop. */
 export function Footer() {
@@ -13,7 +13,7 @@ export function Footer() {
   return (
     <footer className="footer-reveal relative overflow-hidden border-t border-rule bg-bg-2 text-fg">
       <div className="footer-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="wrap relative flex min-h-[80svh] flex-col justify-between gap-20 pb-8 pt-24 md:pt-32">
+      <div className="wrap relative flex flex-col justify-between gap-16 pb-8 pt-20 md:pt-24">
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="hud text-fg-3">Start here</p>
@@ -44,12 +44,16 @@ export function Footer() {
           </nav>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-rule pt-6 text-[0.88rem] text-fg-3">
-          <span className="flex items-center gap-3 text-fg-2"><Logo className="h-[18px] w-[18px]" /><span className="font-semibold tracking-[0.14em] text-fg">{site.name}</span></span>
+          <Lockup className="text-[1rem] text-fg" />
           <span>© {new Date().getFullYear()} {site.legalName}</span>
           <span className="hud">Local <LocalTime /></span>
           <BackToTop className="transition-colors hover:text-fg" />
         </div>
       </div>
+      {/* Heavy wordmark, cropped by the page edge, over the glow (after Katana's footer) */}
+      <p aria-hidden="true" className="relative -mb-[2.6vw] mt-6 select-none overflow-hidden whitespace-nowrap text-center text-[20vw] font-extrabold uppercase leading-[0.8] tracking-[-0.035em] text-white">
+        {site.name}
+      </p>
     </footer>
   );
 }

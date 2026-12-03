@@ -60,7 +60,7 @@ export function ServicesList() {
         aria-hidden="true"
         className={`pointer-events-none fixed left-0 top-0 z-[65] hidden w-[16.5rem] transition-[opacity,scale] duration-500 [@media(hover:hover)_and_(pointer:fine)]:block ${active === null ? "scale-90 opacity-0" : "scale-100 opacity-100"}`}
       >
-        <div className="ticks border border-rule bg-bg-2/95 p-3.5 backdrop-blur-md">
+        <div className="overflow-hidden rounded-[1.2rem] border border-rule bg-bg-2/95 p-3.5 backdrop-blur-md">
           <div className="hud flex justify-between text-fg-3"><span>Spec {String(i + 1).padStart(2, "0")}/08</span><span>{s.what.length} scopes</span></div>
           <div className="relative my-3 grid aspect-[4/3] place-items-center overflow-hidden border border-rule text-fg">
             <Glyph index={i} className="h-28 w-28" />

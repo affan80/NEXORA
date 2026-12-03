@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MARK } from "@/content/mark";
 
 /**
- * The NEXORA core: one ice crystal built from five wedge segments (one per discipline).
- * Imperative three.js scene, no React. The hero drives it with scroll progress, pointer and theme.
+ * The NEXORA mark in glass: the five parts of the segmented "N" (one per discipline),
+ * extruded and bevelled. Imperative three.js, no React. The hero drives it with
+ * scroll progress, pointer and theme.
  *
- *  progress 0.00 → 0.10  assembled, idling
- *  progress 0.10 → 0.36  exploded view opens (engineering diagram)
+ *  progress 0.00 → 0.10  assembled logo, gently turning
+ *  progress 0.10 → 0.36  exploded view: parts separate in depth (engineering diagram)
  *  progress 0.80 → 0.95  re-assembles
  */
 
@@ -14,66 +16,36 @@ export type Theme = "dark" | "light";
 export type Anchor = { x: number; y: number; front: boolean };
 export type CoreInfo = { rot: number; explode: number };
 export type CoreOptions = { theme: Theme; lowPower: boolean; reduced: boolean };
+export type Layout = { x: number; y: number; s: number; ey?: number; dx?: number };
 export type CoreApi = ReturnType<typeof createCore>;
 
-export const WEDGES = 5;
-const SEG = 2; // facets per wedge → a 10-sided crystal
-
-// Crystal profile (radius, height), top apex → bottom apex. Convex, double-terminated.
-const PROFILE: ReadonlyArray<readonly [number, number]> = [
-  [0, 1.62], [0.58, 0.82], [0.96, 0.2], [0.96, -0.26], [0.55, -1.02], [0, -1.78],
-];
+const SIZE = 2.7; // world units across the mark
+const DEPTH = 0.62; // extrusion depth
 
 const PALETTE = {
-  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#a9c2ff", glow: "#6f97ff", exposure: 1.18, dustOpacity: 0.55, additive: true, halo: ["#1d2a52", "#0e1428", "#05070d"] },
-  light: { bg: "#eef0f4", line: "#dbdfe7", ring: "#97a6c6", dust: "#3a5fb8", atten: "#86a6ee", glow: "#2d63f0", exposure: 0.95, dustOpacity: 0.45, additive: false, halo: ["#ffffff", "#f7f8fb", "#eef0f4"] },
+  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#b4c8ff", glow: "#5f8bff", exposure: 1.2, dustOpacity: 0.5, additive: true, halo: ["#22305c", "#0f162c", "#05070d"] },
+  light: { bg: "#eef0f4", line: "#dbdfe7", ring: "#97a6c6", dust: "#3a5fb8", atten: "#8aa8ee", glow: "#2d63f0", exposure: 0.95, dustOpacity: 0.4, additive: false, halo: ["#ffffff", "#f7f8fb", "#eef0f4"] },
 } as const;
 
-function buildWedge(i: number) {
-  const a0 = (i / WEDGES) * Math.PI * 2;
-  const a1 = ((i + 1) / WEDGES) * Math.PI * 2;
-  const mid = (a0 + a1) / 2;
-  const angles = Array.from({ length: SEG + 1 }, (_, k) => a0 + ((a1 - a0) * k) / SEG);
-  const P = (r: number, y: number, a: number) => new THREE.Vector3(r * Math.cos(a), y, r * Math.sin(a));
-  const inside = P(0.42, 0, mid);
-  const pos: number[] = [];
-  const ab = new THREE.Vector3(), ac = new THREE.Vector3(), n = new THREE.Vector3(), cen = new THREE.Vector3();
-
-  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
-    n.crossVectors(ab.subVectors(b, a), ac.subVectors(c, a));
-    cen.copy(a).add(b).add(c).multiplyScalar(1 / 3).sub(inside);
-    if (n.dot(cen) < 0) [b, c] = [c, b]; // keep normals pointing outward
-    pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-  };
-
-  // outer facets
-  for (let k = 0; k < PROFILE.length - 1; k++) {
-    const [r0, y0] = PROFILE[k];
-    const [r1, y1] = PROFILE[k + 1];
-    for (let j = 0; j < SEG; j++) {
-      const A = P(r0, y0, angles[j]), B = P(r0, y0, angles[j + 1]);
-      const C = P(r1, y1, angles[j + 1]), D = P(r1, y1, angles[j]);
-      if (r0 > 0) tri(A, B, C);
-      if (r1 > 0) tri(A, C, D);
-    }
-  }
-  // the two cut faces (where wedges meet)
-  for (const a of [a0, a1]) {
-    const pts = PROFILE.map(([r, y]) => P(r, y, a));
-    for (let k = 1; k < pts.length - 1; k++) tri(pts[0], pts[k], pts[k + 1]);
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+/** One extruded, bevelled part of the mark, centred on its own centroid. */
+function buildPart(i: number) {
+  const k = SIZE / 100;
+  const pts = MARK[i].map(([x, y]) => new THREE.Vector2(x * k - SIZE / 2, SIZE / 2 - y * k)); // y up, centred
+  const shape = new THREE.Shape(pts);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: DEPTH, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.022, bevelSegments: 3, curveSegments: 1,
+  });
+  geometry.translate(0, 0, -DEPTH / 2);
   geometry.computeBoundingBox();
   const centroid = new THREE.Vector3();
   geometry.boundingBox!.getCenter(centroid);
-  geometry.translate(-centroid.x, -centroid.y, -centroid.z); // rotate around its own centre
-  geometry.computeVertexNormals(); // non-indexed → flat, faceted normals
-
-  const dir = new THREE.Vector3(Math.cos(mid), 0, Math.sin(mid));
-  const anchor = P(0.96, -0.03, mid).sub(centroid); // outer girdle point, local space
-  return { geometry, dir, centroid, anchor };
+  geometry.translate(-centroid.x, -centroid.y, -centroid.z);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  // callout anchor: the top-right front corner of this part (local, already centred)
+  const bb = geometry.boundingBox!;
+  const anchor = new THREE.Vector3(bb.max.x, bb.max.y, bb.max.z);
+  return { geometry, centroid, anchor };
 }
 
 function dustSprite() {
@@ -109,47 +81,33 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   pmrem.dispose();
 
   const rig = new THREE.Group(); // layout + pointer tilt
-  const spin = new THREE.Group(); // rotation around the vertical axis
+  const spin = new THREE.Group(); // turntable
   rig.add(spin);
   scene.add(rig);
 
-  // ── Crystal ────────────────────────────────────────────────────────────
+  // ── The mark ───────────────────────────────────────────────────────────
   const base = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    metalness: 0,
-    roughness: 0.09,
-    transmission: 1,
-    thickness: 1.3,
-    ior: 1.31, // ice
-    dispersion: 5, // chromatic edges
-    clearcoat: 1,
-    clearcoatRoughness: 0.05,
-    specularIntensity: 1,
-    envMapIntensity: 1.7,
-    attenuationDistance: 2.2,
-    flatShading: true,
-    emissiveIntensity: 0,
+    color: 0xffffff, metalness: 0, roughness: 0.06,
+    transmission: 1, thickness: 0.9, ior: 1.45, dispersion: 6,
+    clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 1.9,
+    attenuationDistance: 1.6, emissiveIntensity: 0,
   });
-  const wedges = Array.from({ length: WEDGES }, (_, i) => {
-    const w = buildWedge(i);
+  const parts = MARK.map((_, i) => {
+    const p = buildPart(i);
     const mat = base.clone();
-    const mesh = new THREE.Mesh(w.geometry, mat);
-    mesh.position.copy(w.centroid);
+    const mesh = new THREE.Mesh(p.geometry, mat);
+    mesh.position.copy(p.centroid);
     spin.add(mesh);
-    return { ...w, mesh, mat, sign: i % 2 ? 1 : -1, seed: 0.6 + i * 0.9 };
+    return { ...p, mesh, mat, k: i - 2 };
   });
 
-  // ── Orbit ring (front + back of the crystal, refracts through it) ─────
+  // ── Orbit ring ─────────────────────────────────────────────────────────
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.0055, 6, 360), ringMat);
-  ring.rotation.x = Math.PI / 2 - 0.28;
-  rig.add(ring);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.0035, 6, 360), ringMat);
-  ring2.rotation.x = Math.PI / 2 + 0.5;
-  ring2.rotation.y = 0.4;
-  rig.add(ring2);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.005, 6, 360), ringMat);
+  ring.rotation.x = Math.PI / 2 - 0.26;
+  // ring kept out of the composition: the mark reads cleaner on its own
 
-  // ── Measurement grid behind (gets bent by the ice) ─────────────────────
+  // ── Measurement grid behind (bent by the glass) ────────────────────────
   const backdrop = new THREE.Group();
   const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const vLine = new THREE.PlaneGeometry(0.01, 40);
@@ -166,7 +124,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   }
   scene.add(backdrop);
 
-  // ── Backlight halo (opaque so the ice can refract it; edge == background) ──
+  // ── Backlight halo (opaque so the glass can refract it; edge == background) ──
   const haloCanvas = document.createElement("canvas");
   haloCanvas.width = haloCanvas.height = 512;
   const haloTex = new THREE.CanvasTexture(haloCanvas);
@@ -187,8 +145,8 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   halo.position.z = -3.8;
   scene.add(halo);
 
-  // ── Frost dust ─────────────────────────────────────────────────────────
-  const dustCount = opts.lowPower ? 280 : 700;
+  // ── Dust ───────────────────────────────────────────────────────────────
+  const dustCount = opts.lowPower ? 240 : 600;
   const dustPos = new Float32Array(dustCount * 3);
   for (let k = 0; k < dustCount; k++) {
     const r = 1.8 + Math.random() * 6;
@@ -200,14 +158,14 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
   const sprite = dustSprite();
-  const dustMat = new THREE.PointsMaterial({ size: 0.055, map: sprite, transparent: true, depthWrite: false, sizeAttenuation: true });
+  const dustMat = new THREE.PointsMaterial({ size: 0.05, map: sprite, transparent: true, depthWrite: false, sizeAttenuation: true });
   const dust = new THREE.Points(dustGeo, dustMat);
   scene.add(dust);
 
   // ── Light ──────────────────────────────────────────────────────────────
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
   key.position.set(3, 5, 4);
-  const rim = new THREE.DirectionalLight(0xbfe3ff, 2.4);
+  const rim = new THREE.DirectionalLight(0x9db8ff, 2.4);
   rim.position.set(-5, -1.5, -4);
   scene.add(key, rim);
 
@@ -220,10 +178,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     dustMat.opacity = p.dustOpacity;
     dustMat.blending = p.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
     dustMat.needsUpdate = true;
-    for (const w of wedges) {
-      w.mat.attenuationColor.set(p.atten);
-      w.mat.emissive.set(p.glow);
-    }
+    for (const part of parts) { part.mat.attenuationColor.set(p.atten); part.mat.emissive.set(p.glow); }
     rim.color.set(t === "dark" ? 0x9db8ff : 0x7f9fe0);
     paintHalo(p.halo[0], p.halo[1], p.halo[2]);
     renderer.toneMappingExposure = p.exposure;
@@ -232,15 +187,14 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
 
   // ── State & loop ───────────────────────────────────────────────────────
   const st = {
-    progress: 0, explode: 0, active: -1, rot: 0.35,
-    introStart: -1, intro: opts.reduced ? 1 : 0,
-    px: 0, py: 0, tx: 0, ty: 0,
-    visible: true, layout: { x: 0, y: 0, s: 1, ey: 0 },
+    progress: 0, explode: 0, active: -1, introStart: -1, intro: opts.reduced ? 1 : 0,
+    px: 0, py: 0, tx: 0, ty: 0, visible: true,
+    layout: { x: 0, y: 0, s: 1, ey: 0, dx: 0 } as Required<Layout>,
   };
   let w = 1, h = 1, raf = 0, last = performance.now(), time = 0, frames = 0;
   let anchorsCb: ((a: Anchor[], info: CoreInfo) => void) | null = null;
   let firstFrameCb: (() => void) | null = null;
-  const anchors: Anchor[] = wedges.map(() => ({ x: 0, y: 0, front: true }));
+  const anchors: Anchor[] = parts.map(() => ({ x: 0, y: 0, front: true }));
   const v = new THREE.Vector3(), c = new THREE.Vector3();
 
   const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -265,34 +219,35 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
 
     st.px = damp(st.px, st.tx, 2.5, dt);
     st.py = damp(st.py, st.ty, 2.5, dt);
-    if (!opts.reduced) st.rot += dt * (0.11 + ex * 0.04);
 
-    spin.rotation.y = st.rot + p * Math.PI * 1.15;
-    rig.rotation.set(0.18 + st.py * 0.16 + ex * 0.1, st.px * 0.22, -0.05 - st.px * 0.05);
-    rig.position.set(st.layout.x, st.layout.y + ex * st.layout.ey + (opts.reduced ? 0 : Math.sin(time * 0.7) * 0.045), 0);
-    rig.scale.setScalar(st.layout.s * (0.6 + 0.4 * ia));
+    // A flat mark should never go edge-on: oscillate instead of spinning, turn to 3/4 for the exploded view.
+    const sway = opts.reduced ? 0 : Math.sin(time * 0.45) * 0.32;
+    spin.rotation.y = sway * (1 - ex) - 0.72 * ex + p * 0.25;
+    rig.rotation.set(0.06 + st.py * 0.14 + ex * 0.22, st.px * 0.26, 0);
+    const L = st.layout;
+    rig.position.set(L.x + L.dx * ex, L.y + L.ey * ex + (opts.reduced ? 0 : Math.sin(time * 0.7) * 0.04), 0);
+    rig.scale.setScalar(L.s * (0.7 + 0.3 * ia));
 
-    wedges.forEach((wd, i) => {
-      const fly = (1 - ia) * (3.4 + i * 0.4);
-      const d = 0.018 + ex * (0.95 + (i % 2) * 0.24) + fly;
-      wd.mesh.position.set(
-        wd.centroid.x + wd.dir.x * d,
-        wd.centroid.y + wd.sign * ex * 0.18 + (1 - ia) * wd.sign * 1.4,
-        wd.centroid.z + wd.dir.z * d,
+    parts.forEach((pt, i) => {
+      const fly = 1 - ia;
+      // exploded view: parts fan out in depth and slightly sideways, like an assembly diagram
+      pt.mesh.position.set(
+        pt.centroid.x + pt.k * ex * 0.42 + pt.k * fly * 1.4,
+        pt.centroid.y + (i % 2 ? 0.12 : -0.12) * ex + fly * (i % 2 ? 1.6 : -1.6),
+        pt.centroid.z + pt.k * ex * 1.05 + fly * (2.5 + i * 0.4),
       );
-      wd.mesh.rotation.set(wd.sign * ex * 0.14 + (1 - ia) * 1.6, (1 - ia) * wd.seed, wd.sign * ex * 0.09);
-      wd.mat.emissiveIntensity = damp(wd.mat.emissiveIntensity, st.active === i ? 0.42 : 0, 5, dt);
+      pt.mesh.rotation.set(fly * (i % 2 ? 1.2 : -1.2), fly * 0.9 + pt.k * ex * 0.06, fly * pt.k * 0.4);
+      pt.mat.emissiveIntensity = damp(pt.mat.emissiveIntensity, st.active === i ? 0.5 : 0, 5, dt);
     });
 
     ring.rotation.z += opts.reduced ? 0 : dt * 0.05;
-    ring2.rotation.z -= opts.reduced ? 0 : dt * 0.03;
-    camera.position.z = 9 + ex * 1.1;
+    camera.position.z = 9 + ex * 1.2;
     dust.rotation.y += opts.reduced ? 0 : dt * 0.018;
     dust.position.y = Math.sin(time * 0.18) * 0.12;
     backdrop.position.x = -st.px * 0.3;
     backdrop.position.y = st.py * 0.15;
-    halo.position.x = st.layout.x * 0.6 - st.px * 0.15;
-    halo.position.y = st.layout.y * 0.6;
+    halo.position.x = rig.position.x * 0.7 - st.px * 0.15;
+    halo.position.y = rig.position.y * 0.7;
 
     renderer.render(scene, camera);
     frames++;
@@ -302,14 +257,14 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
       rig.getWorldPosition(c);
       c.applyMatrix4(camera.matrixWorldInverse);
       const centerDepth = c.z;
-      wedges.forEach((wd, i) => {
-        v.copy(wd.anchor);
-        wd.mesh.localToWorld(v);
+      parts.forEach((pt, i) => {
+        v.copy(pt.anchor);
+        pt.mesh.localToWorld(v);
         const depth = v.clone().applyMatrix4(camera.matrixWorldInverse).z;
         v.project(camera);
         anchors[i].x = (v.x * 0.5 + 0.5) * w;
         anchors[i].y = (-v.y * 0.5 + 0.5) * h;
-        anchors[i].front = depth > centerDepth - 0.05;
+        anchors[i].front = depth > centerDepth - 0.9;
       });
       anchorsCb(anchors, { rot: spin.rotation.y, explode: ex });
     }
@@ -321,7 +276,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     setProgress(p: number) { st.progress = p; },
     setActive(i: number) { st.active = i; },
     setPointer(x: number, y: number) { st.tx = x; st.ty = y; },
-    setLayout(l: { x: number; y: number; s: number; ey?: number }) { st.layout = { ey: 0, ...l }; },
+    setLayout(l: Layout) { st.layout = { ey: 0, dx: 0, ...l }; },
     setVisible(b: boolean) { st.visible = b; if (b) last = performance.now(); },
     setTheme,
     resize(width: number, height: number) {
@@ -334,12 +289,12 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     onFirstFrame(cb: () => void) { firstFrameCb = cb; },
     dispose() {
       cancelAnimationFrame(raf);
-      wedges.forEach((wd) => { wd.geometry.dispose(); wd.mat.dispose(); });
+      parts.forEach((pt) => { pt.geometry.dispose(); pt.mat.dispose(); });
       base.dispose();
-      ring.geometry.dispose(); ring2.geometry.dispose(); ringMat.dispose();
+      ring.geometry.dispose(); ringMat.dispose();
       vLine.dispose(); hLine.dispose(); lineMat.dispose();
-      dustGeo.dispose(); dustMat.dispose(); sprite.dispose();
       halo.geometry.dispose(); haloMat.dispose(); haloTex.dispose();
+      dustGeo.dispose(); dustMat.dispose(); sprite.dispose();
       envTex.dispose();
       room.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); });
       renderer.dispose();

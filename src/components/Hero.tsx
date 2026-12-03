@@ -44,7 +44,11 @@ export function Hero() {
       if (!core) return;
       const w = box.clientWidth, h = box.clientHeight;
       core.resize(w, h);
-      core.setLayout(w < 768 ? { x: 0, y: -0.5, s: 0.58, ey: 0.85 } : { x: 0, y: 0, s: 0.92 });
+      // camera: fov 30 at z 9 → half the visible width in world units
+      const halfW = Math.tan((15 * Math.PI) / 180) * 9 * (w / h);
+      core.setLayout(w < 768
+        ? { x: 0, y: -1.15, s: Math.min(0.55, halfW * 0.46), ey: 1.05 }
+        : { x: halfW * 0.47, y: -0.05, s: Math.min(0.8, halfW * 0.3), dx: -halfW * 0.22 });
     };
 
     const place = (anchors: Anchor[], info: CoreInfo) => {
@@ -116,8 +120,7 @@ export function Hero() {
         },
       });
       gsap.timeline({ scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6 } })
-        .to(".hx-top", { yPercent: -30, autoAlpha: 0, ease: "power1.in", duration: 0.13 }, 0.02)
-        .to(".hx-bot", { yPercent: 30, autoAlpha: 0, ease: "power1.in", duration: 0.13 }, 0.02)
+        .to(".hx-text", { y: -60, autoAlpha: 0, ease: "power1.in", duration: 0.13 }, 0.02)
         .to(".hx-intro", { autoAlpha: 0, y: 24, duration: 0.08 }, 0.02)
         .fromTo(".hx-sys", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.27)
         .to(".hx-sys", { autoAlpha: 0, duration: 0.05 }, 0.82)
@@ -161,39 +164,40 @@ export function Hero() {
         ))}
 
         {/* Live readouts */}
-        <div aria-hidden="true" className="hud intro-fade wrap pointer-events-none absolute inset-x-0 top-[5.4rem] flex justify-between text-fg-3" style={d(1)}>
+        <div aria-hidden="true" className="hud intro-fade wrap pointer-events-none absolute inset-x-0 top-[5.6rem] hidden justify-between text-fg-3 md:flex" style={d(1)}>
           <p>Fig.01 — Core<br /><span ref={fig} className="text-fg-2">Assembled</span></p>
           <p className="num text-right">Rot <span ref={rot} className="text-fg-2">000.0°</span><br />Expl <span ref={exp} className="text-fg-2">000%</span></p>
         </div>
 
-        {/* Headline, split around the core */}
-        <div aria-hidden="true" className="hx-top wrap pointer-events-none absolute inset-x-0 top-[15%] md:top-[19%]">
-          <p className="t-hero">
-            <span className="intro-ln"><span style={d(0.05)}>Ideas <br className="md:hidden" />deserve</span></span>
-          </p>
-        </div>
-        <div aria-hidden="true" className="hx-bot wrap pointer-events-none absolute inset-x-0 top-[25%] text-right md:top-auto md:bottom-[27%]">
-          <p className="t-hero">
-            <span className="intro-ln"><span style={d(0.2)}>better <br className="md:hidden" />engineering<span className="text-ice">.</span></span></span>
-          </p>
-        </div>
-
-        <div className="hx-intro wrap absolute inset-x-0 bottom-16 md:bottom-14">
-          <div className="intro-fade flex flex-wrap items-end justify-between gap-8" style={d(0.9)}>
-            <div className="max-w-[23rem]">
-              <p className="t-body">Five engineers and designers working as one team. We build software, secure it, automate it and ship it.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
+        {/* Text column (left on desktop, top on mobile); the mark sits to the right / below */}
+        <div className="hx-text wrap absolute inset-x-0 top-[12%] md:bottom-0 md:top-0 md:flex md:items-center">
+          <div className="md:max-w-[47%] md:pt-6">
+            <p className="hud intro-fade text-fg-3" style={d(0.1)}>Engineering studio — software · security · AI · cloud · design</p>
+            <p aria-hidden="true" className="t-hero mt-6">
+              <span className="intro-ln"><span style={d(0.05)}>Ideas deserve</span></span>
+              <span className="intro-ln"><span style={d(0.14)}>better</span></span>
+              <span className="intro-ln"><span style={d(0.23)}>engineering<span className="text-ice">.</span></span></span>
+            </p>
+            <div className="intro-fade" style={d(0.75)}>
+              <p className="t-body mt-7 max-w-[30rem]">Five engineers and designers working as one team. We build software, secure it, automate it and ship it.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/contact/" className="hb hb-ice">Start a project <span className="arr">→</span></Link>
                 <Link href="/services/" className="hb">Capabilities</Link>
               </div>
             </div>
-            {pinned && (
-              <p className="hud hidden items-center gap-3 text-fg-3 md:flex" aria-hidden="true">
-                Scroll to disassemble
-                <span className="relative block h-9 w-px overflow-hidden bg-rule-2"><span className="absolute left-0 top-0 block h-3 w-px animate-[cue_1.8s_var(--ease-io)_infinite] bg-fg" /></span>
-              </p>
-            )}
           </div>
+        </div>
+
+        {/* Fact row (after Katana's hero stats) — only things that are true today */}
+        <div className="hx-intro intro-fade wrap pointer-events-none absolute inset-x-0 bottom-8 hidden md:block" style={d(1.1)}>
+          <dl className="grid grid-cols-4 border-t border-rule pt-6">
+            {[["05", "Specialists"], ["08", "Disciplines"], ["06", "Step process"], ["01", "Team · no hand-offs"]].map(([n, l]) => (
+              <div key={l}>
+                <dt className="hud text-fg-3">{l}</dt>
+                <dd className="num mt-2 text-[clamp(1.8rem,2.6vw,2.6rem)] font-normal leading-none tracking-[-0.04em]">{n}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* System view caption */}
@@ -209,9 +213,8 @@ export function Hero() {
         </div>
 
         {/* Outro bookends the opening headline */}
-        <div aria-hidden="true" className="hx-out invisible pointer-events-none absolute inset-0">
-          <div className="wrap absolute inset-x-0 top-[18%]"><p className="t-h1">Five disciplines.</p></div>
-          <div className="wrap absolute inset-x-0 bottom-[22%] text-right"><p className="t-h1 text-fg-3">One core<span className="text-ice">.</span></p></div>
+        <div aria-hidden="true" className="hx-out wrap invisible pointer-events-none absolute inset-x-0 top-[14%] md:bottom-0 md:top-0 md:flex md:items-center">
+          <p className="t-hero">Five disciplines.<br /><span className="text-fg-3">One core<span className="text-ice">.</span></span></p>
         </div>
       </div>
     </section>

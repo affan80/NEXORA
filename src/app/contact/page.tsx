@@ -39,7 +39,7 @@ export default function Contact() {
             </Reveal>
           </div>
           <Reveal delay={0.3} className="lg:col-span-6 lg:col-start-7">
-            <div className="ticks border border-rule bg-bg-2 p-6 md:p-10">
+            <div className="overflow-hidden rounded-[1.2rem] border border-rule bg-bg-2 p-6 md:p-10">
               <div className="hud mb-8 flex justify-between text-fg-3"><span>Project enquiry</span><span><span className="text-ice">*</span> required</span></div>
               <ContactForm />
             </div>

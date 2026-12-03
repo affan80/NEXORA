@@ -3,13 +3,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/content/site";
-import { Logo } from "./Logo";
+import { Lockup } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { HoverScramble } from "./Scramble";
 import { LocalTime } from "./LocalTime";
 
 const links = nav.filter((n) => n.href !== "/" && n.href !== "/contact/");
 
+/** Logo left · capsule nav centre · pill CTAs right (Katana-style). */
 export function Header() {
   const pathname = usePathname();
   const [openAt, setOpenAt] = useState<string | null>(null); // closes itself on navigation
@@ -28,26 +28,30 @@ export function Header() {
 
   return (
     <>
-      {/* Difference blend keeps the bar legible over any scene; children are forced to pure white/black. */}
-      <header className="fixed inset-x-0 top-0 z-50 text-white mix-blend-difference [--bg:#000] [--bg-2:#000] [--fg-3:rgb(255_255_255/0.5)] [--fg:#fff] [--rule-2:rgb(255_255_255/0.5)]">
-        <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
-          <Link href="/" aria-label={`${site.name} home`} className="flex items-center gap-3">
-            <Logo className="h-[22px] w-[22px]" />
-            <span className="text-[1.02rem] font-semibold tracking-[0.14em]">{site.name}</span>
-          </Link>
+      <header className="fixed inset-x-0 top-0 z-50 text-fg">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-bg via-bg/85 to-transparent" />
+        <div className="wrap relative flex h-[5.25rem] items-center justify-between gap-6">
+          <Link href="/" aria-label={`${site.name} home`} className="flex items-center"><Lockup className="text-[1.1rem]" /></Link>
 
-          <nav aria-label="Primary" className="hidden items-center gap-9 lg:flex">
+          <nav aria-label="Primary" className="capsule absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 p-1 lg:flex">
             {links.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className="text-[0.92rem] font-medium opacity-65 transition-opacity hover:opacity-100 aria-[current=page]:opacity-100">
-                <HoverScramble text={n.label} />
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={isActive(n.href) ? "page" : undefined}
+                className="rounded-full px-4 py-2 text-[0.9rem] font-medium text-fg-2 transition-colors hover:text-fg aria-[current=page]:bg-bg-2 aria-[current=page]:text-fg"
+              >
+                {n.label}
               </Link>
             ))}
+            <span className="mx-1 h-5 w-px bg-rule-2" aria-hidden="true" />
+            <span className="pr-2"><ThemeToggle /></span>
           </nav>
 
-          <div className="flex items-center gap-3 sm:gap-5">
-            <ThemeToggle />
-            <Link href="/contact/" className="hb max-sm:!hidden">Start a project <span className="arr">→</span></Link>
-            <button ref={btn} onClick={() => setOpenAt(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="hb lg:!hidden">
+          <div className="flex items-center gap-2.5">
+            <Link href="/contact/" className="hb hb-ice !h-10 !px-5 max-sm:!hidden">Start a project</Link>
+            <Link href="/services/" className="hb !h-10 !px-5 max-lg:!hidden">Capabilities</Link>
+            <button ref={btn} onClick={() => setOpenAt(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="hb !h-10 !px-5 lg:!hidden">
               {open ? "Close" : "Menu"}
             </button>
           </div>
@@ -68,10 +72,13 @@ export function Header() {
               ))}
             </ul>
           </nav>
-          <div className="hud space-y-2 text-fg-2">
-            <a href={`mailto:${site.email}`} className="block">{site.email}</a>
-            <div className="flex gap-6">{site.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}</div>
-            <p className="text-fg-3">Local <LocalTime /></p>
+          <div className="space-y-5">
+            <ThemeToggle />
+            <div className="hud space-y-2 text-fg-2">
+              <a href={`mailto:${site.email}`} className="block">{site.email}</a>
+              <div className="flex gap-6">{site.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}</div>
+              <p className="text-fg-3">Local <LocalTime /></p>
+            </div>
           </div>
         </div>
       </div>

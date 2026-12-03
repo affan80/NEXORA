@@ -12,7 +12,7 @@ export function TeamRoster() {
           <Reveal delay={i * 0.07}>
             <Link href="/team/" className="group block" data-cursor="Profile">
               <div className="hud flex justify-between text-fg-3"><span>ID—{m.id}</span><span>{i + 1}/5</span></div>
-              <div className="ticks relative mt-3 aspect-[3/4] overflow-hidden">
+              <div className="overflow-hidden rounded-[1.2rem] relative mt-3 aspect-[3/4] overflow-hidden">
                 <Portrait m={m} className="transition-transform duration-[1.4s] [transition-timing-function:var(--ease)] group-hover:scale-[1.05]" />
                 <span className="scanline" />
               </div>

@@ -36,7 +36,7 @@ export function LabGrid({ limit }: { limit?: number }) {
               <Reveal delay={(i % 3) * 0.08}>
                 <Wrap {...(x.href ? { href: x.href, target: "_blank", rel: "noopener noreferrer" } : {})} className="group block">
                   <div className="hud mb-3 flex justify-between text-fg-3"><span>Specimen {String(idx + 1).padStart(2, "0")}</span><span>{x.kind}</span></div>
-                  <div className="ticks relative aspect-[4/3] overflow-hidden border border-rule bg-bg-2">
+                  <div className="overflow-hidden rounded-[1.2rem] relative aspect-[4/3] overflow-hidden border border-rule bg-bg-2">
                     <div className="h-full w-full transition-transform duration-[1.4s] [transition-timing-function:var(--ease)] group-hover:scale-[1.05]"><LabArt i={idx} /></div>
                     <span className="scanline" />
                     <div className="absolute left-3 top-3"><StatusBadge status={x.status} /></div>

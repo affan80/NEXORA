@@ -20,7 +20,7 @@
   --rule: #151a28;
   --rule-2: #252c40;
   --ice: #9db8ff;      /* accent for text / lines */
-  --ice-2: #2d63f0;    /* signal fill (primary buttons) */
+  --ice-2: #1757f5;    /* signal fill (primary buttons) */
   --err: #ff8f7d;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -61,6 +61,7 @@
   --color-rule: var(--rule);
   --color-rule-2: var(--rule-2);
   --color-ice: var(--ice);
+  --color-ice-2: var(--ice-2);
   --color-paper: var(--bg);
   --color-ink: var(--fg);
   --color-ember: var(--ice);
@@ -93,9 +94,9 @@
   .wrap { width: 100%; max-width: 1680px; margin-inline: auto; padding-inline: var(--gutter); }
 
   /* ── Type ─────────────────────────────────────────────────────────── */
-  .t-hero { font-size: clamp(2.6rem, 6.6vw, 7.6rem); font-weight: 500; line-height: 0.98; letter-spacing: -0.034em; }
-  .t-h1 { font-size: clamp(2.3rem, 4.6vw, 5.2rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.03em; }
-  .t-h2 { font-size: clamp(1.9rem, 3.2vw, 3.6rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.026em; }
+  .t-hero { font-size: clamp(2.6rem, 5.6vw, 6.6rem); font-weight: 450; line-height: 0.98; letter-spacing: -0.04em; }
+  .t-h1 { font-size: clamp(2.3rem, 4.6vw, 5.2rem); font-weight: 450; line-height: 1.02; letter-spacing: -0.036em; }
+  .t-h2 { font-size: clamp(1.9rem, 3.2vw, 3.6rem); font-weight: 450; line-height: 1.06; letter-spacing: -0.03em; }
   .t-h3 { font-size: clamp(1.2rem, 1.5vw, 1.6rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.022em; }
   .t-row { font-size: clamp(1.5rem, 2.6vw, 2.75rem); font-weight: 500; line-height: 1.06; letter-spacing: -0.026em; }
   .t-lead { font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 400; line-height: 1.4; letter-spacing: -0.015em; }
@@ -123,12 +124,10 @@
   .live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ice); animation: ping 2.2s var(--ease) infinite; }
 
   /* ── Buttons ───────────────────────────────────────────────────────── */
-  /* Bracket button. Brackets expand into a fill on hover.
-     Idea adapted from Uiverse.io (escannord, "lovely-gecko-23", MIT). */
-  /* Buttons: outline (.hb) and solid signal (.hb-ice). Label rolls up on hover. */
+  /* Pill buttons: outline (.hb) and solid signal (.hb-ice). */
   .hb {
     position: relative; display: inline-flex; align-items: center; gap: 0.7rem; overflow: hidden;
-    height: 2.85rem; padding: 0 1.2rem; white-space: nowrap; border-radius: 0.55rem;
+    height: 2.9rem; padding: 0 1.4rem; white-space: nowrap; border-radius: 999px;
     border: 1px solid var(--rule-2); background: color-mix(in srgb, var(--bg-2) 70%, transparent); color: var(--fg);
     font-size: 0.92rem; font-weight: 500; letter-spacing: -0.01em;
     transition: border-color 0.35s, background-color 0.35s, color 0.35s, transform 0.35s var(--ease);
@@ -165,6 +164,7 @@
   }
   .chip span::before { content: ""; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 2px; transition: background-color 0.3s; }
   .chip:hover span { border-color: var(--fg-2); }
+  .chip span { border-radius: 999px; }
   .chip input:checked + span { background: var(--ice-2); color: #fff; border-color: var(--ice-2); }
   .chip input:checked + span::before { background: currentColor; }
   .chip input:focus-visible + span { outline: 1px solid var(--ice); outline-offset: 3px; }
@@ -187,6 +187,39 @@
   .fld input:focus ~ .scan, .fld textarea:focus ~ .scan { transform: scaleX(1); }
   .fld [aria-invalid="true"] { border-bottom-color: var(--err); }
   .fld textarea ~ .scan { bottom: 6px; }
+
+  /* Surfaces (katana-style): raised panel, thin stroke, soft radius */
+  .surface { background: var(--bg-2); border: 1px solid var(--rule); border-radius: 1rem; transition: border-color 0.4s, background-color 0.4s; }
+  a.surface:hover, .group:hover > .surface { border-color: var(--rule-2); }
+  .kv { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 0.8rem 0; border-top: 1px solid var(--rule); }
+  .tag { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.6rem; border-radius: 999px; border: 1px solid var(--rule-2); font-family: var(--f-mono), monospace; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; font-stretch: 80%; }
+
+  /* Glow card: dark surface with a blue luminous stroke (katana "market" rows) */
+  .glow-card { position: relative; border-radius: 1.1rem; background: color-mix(in srgb, var(--bg) 70%, #000); border: 1px solid color-mix(in srgb, var(--ice-2) 70%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ice-2) 25%, transparent), 0 0 28px -6px color-mix(in srgb, var(--ice-2) 70%, transparent), inset 0 0 22px -12px color-mix(in srgb, var(--ice-2) 80%, transparent);
+    transition: transform 0.5s var(--ease), box-shadow 0.5s; }
+  .glow-card:hover { transform: translateX(-6px); box-shadow: 0 0 0 1px var(--ice-2), 0 0 40px -4px var(--ice-2), inset 0 0 26px -10px var(--ice-2); }
+  [data-theme="light"] .glow-card { background: #fff; }
+  /* Light streak panel (katana proof cards / closing CTA) */
+  .beam { position: relative; overflow: hidden; border-radius: 1.4rem; background: #02040a; border: 1px solid var(--rule); isolation: isolate; }
+  .beam::before { content: ""; position: absolute; inset: -20%; z-index: -1; opacity: 0.9;
+    background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--ice-2) 85%, transparent) 46%, transparent 47%),
+                linear-gradient(115deg, transparent 52%, color-mix(in srgb, var(--ice-2) 35%, transparent) 60%, transparent 70%);
+    filter: blur(6px); transform: translateX(var(--bx, 0%)); transition: transform 1.2s var(--ease); }
+  .beam:hover::before { --bx: 6%; }
+  .chevrons { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(135deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) left / 50% 100% no-repeat,
+      linear-gradient(225deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) right / 50% 100% no-repeat,
+      linear-gradient(45deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) left / 50% 100% no-repeat,
+      linear-gradient(315deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) right / 50% 100% no-repeat;
+    filter: blur(10px); opacity: 0.85; }
+  /* Vertical auto-scrolling stack with edge fade */
+  .vstack { mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+  .vstack-track { animation: vscroll 36s linear infinite; }
+  .vstack:hover .vstack-track { animation-play-state: paused; }
+  /* Pill nav capsule */
+  .capsule { border: 1px solid var(--rule-2); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 999px; }
 
   /* Odometer digit column */
   .odo { display: inline-flex; overflow: hidden; height: 0.84em; line-height: 0.84; padding-right: 0.08em; margin-right: -0.08em; }
@@ -263,7 +296,7 @@
 .hud-frame .c { position: absolute; width: 14px; height: 14px; border-color: rgb(255 255 255 / 0.45); border-style: solid; border-width: 0; }
 
 /* Footer: soft signal glow rising from the bottom edge */
-.footer-glow { background: radial-gradient(70% 60% at 50% 115%, color-mix(in srgb, var(--ice-2) 38%, transparent), transparent 70%); }
+.footer-glow { background: radial-gradient(60% 55% at 50% 108%, color-mix(in srgb, #3fa9ff 70%, var(--ice-2)), color-mix(in srgb, var(--ice-2) 55%, transparent) 35%, transparent 72%); }
 /* Footer revealed from behind the page (desktop, when it fits) */
 .page { position: relative; z-index: 1; background: var(--bg); transition: background-color 0.5s; }
 @media (min-width: 1024px) and (min-height: 760px) {
@@ -281,6 +314,11 @@
 @keyframes scan { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-4%, 2%); } 40% { transform: translate(3%, -3%); } 60% { transform: translate(-2%, 4%); } 80% { transform: translate(4%, 1%); } 100% { transform: translate(0, 0); } }
 @keyframes blink { 50% { opacity: 0; } }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@keyframes vscroll { to { transform: translateY(-50%); } }
+.ticker { display: flex; width: max-content; animation: ticker 48s linear infinite; }
+.ticker-wrap:hover .ticker { animation-play-state: paused; }
+.ticker-wrap { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 /* Studio diagram */
 .orbit { transform-origin: 300px 300px; animation: spin 90s linear infinite; }
 .orbit-r { transform-origin: 300px 300px; animation: spin 140s linear infinite reverse; }
@@ -305,7 +343,7 @@
 @media (prefers-reduced-motion: reduce) {
   .js .rv, .js .ln > span, .js .intro-ln > span { transform: none !important; opacity: 1 !important; transition: none !important; }
   .js .intro-fade { opacity: 1 !important; transition: none !important; }
-  .grain, .disc .disc-ring, .live::after, .blink, .orbit, .orbit-r, .pulse, .scan-on { animation: none !important; }
+  .vstack-track, .ticker, .grain, .disc .disc-ring, .live::after, .blink, .orbit, .orbit-r, .pulse, .scan-on { animation: none !important; }
   .preloader, .shutters { display: none !important; }
   .menu, .menu .ln > span { transition: none !important; }
 }

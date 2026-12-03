@@ -23,7 +23,7 @@ export default function Team() {
               <div className="md:col-span-4">
                 <Reveal className="group md:sticky md:top-28">
                   <div className="hud flex justify-between text-fg-3"><span>Dossier ID—{m.id}</span><span>{i + 1} / 5</span></div>
-                  <div className="ticks relative mt-3 aspect-[4/5] overflow-hidden"><Portrait m={m} /><span className="scanline" /></div>
+                  <div className="overflow-hidden rounded-[1.2rem] relative mt-3 aspect-[4/5] overflow-hidden"><Portrait m={m} /><span className="scanline" /></div>
                 </Reveal>
               </div>
               <div className="md:col-span-7 md:col-start-6">

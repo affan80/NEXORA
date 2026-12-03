@@ -44,7 +44,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <Reveal delay={0.25} className="lg:col-span-4">
               <figure className="group">
                 <div className="hud flex justify-between text-fg-3"><span>Fig.{nn}</span><span>Schematic</span></div>
-                <div className="ticks relative mt-3 grid aspect-square place-items-center overflow-hidden border border-rule bg-bg-2 text-fg">
+                <div className="overflow-hidden rounded-[1.2rem] relative mt-3 grid aspect-square place-items-center overflow-hidden border border-rule bg-bg-2 text-fg">
                   <Glyph index={i} className="h-1/2 w-1/2" />
                   <span className="scanline scan-on" />
                 </div>
