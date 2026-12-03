@@ -21,6 +21,13 @@
   --rule-2: #252c40;
   --ice: #9db8ff;      /* accent for text / lines */
   --ice-2: #1757f5;    /* signal fill (primary buttons) */
+  /* Light-panel family (proof cards, closing CTA) and footer wordmark */
+  --beam-bg: #02040a;
+  --beam-fg: #ffffff;
+  --beam-fg-2: rgb(255 255 255 / 0.62);
+  --beam-line: rgb(255 255 255 / 0.3);
+  --beam-strength: 0.9;
+  --wordmark: #ffffff;
   --err: #ff8f7d;
 
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -49,6 +56,12 @@
   --ice: #1f56e0;
   --ice-2: #1f56e0;
   --err: #b8402c;
+  --beam-bg: linear-gradient(180deg, #ffffff 0%, #edf1fd 100%);
+  --beam-fg: #0a0d16;
+  --beam-fg-2: rgb(10 13 22 / 0.62);
+  --beam-line: #c7cdd9;
+  --beam-strength: 0.42;
+  --wordmark: #0a0d16;
   color-scheme: light;
 }
 
@@ -95,6 +108,7 @@
 
   /* ── Type ─────────────────────────────────────────────────────────── */
   .t-hero { font-size: clamp(2.6rem, 5.6vw, 6.6rem); font-weight: 450; line-height: 0.98; letter-spacing: -0.04em; }
+  .t-stage { font-size: clamp(2.5rem, min(4.9vw, 7.8vh), 5.75rem); font-weight: 450; line-height: 1.02; letter-spacing: -0.042em; }
   .t-h1 { font-size: clamp(2.3rem, 4.6vw, 5.2rem); font-weight: 450; line-height: 1.02; letter-spacing: -0.036em; }
   .t-h2 { font-size: clamp(1.9rem, 3.2vw, 3.6rem); font-weight: 450; line-height: 1.06; letter-spacing: -0.03em; }
   .t-h3 { font-size: clamp(1.2rem, 1.5vw, 1.6rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.022em; }
@@ -199,10 +213,13 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--ice-2) 25%, transparent), 0 0 28px -6px color-mix(in srgb, var(--ice-2) 70%, transparent), inset 0 0 22px -12px color-mix(in srgb, var(--ice-2) 80%, transparent);
     transition: transform 0.5s var(--ease), box-shadow 0.5s; }
   .glow-card:hover { transform: translateX(-6px); box-shadow: 0 0 0 1px var(--ice-2), 0 0 40px -4px var(--ice-2), inset 0 0 26px -10px var(--ice-2); }
-  [data-theme="light"] .glow-card { background: #fff; }
+  [data-theme="light"] .glow-card { background: #fff; border-color: color-mix(in srgb, var(--ice-2) 30%, transparent);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 30px -20px color-mix(in srgb, var(--ice-2) 55%, transparent); }
+  [data-theme="light"] .glow-card:hover { border-color: color-mix(in srgb, var(--ice-2) 60%, transparent); box-shadow: 0 16px 40px -18px color-mix(in srgb, var(--ice-2) 70%, transparent); }
   /* Light streak panel (katana proof cards / closing CTA) */
-  .beam { position: relative; overflow: hidden; border-radius: 1.4rem; background: #02040a; border: 1px solid var(--rule); isolation: isolate; }
-  .beam::before { content: ""; position: absolute; inset: -20%; z-index: -1; opacity: 0.9;
+  .beam { position: relative; overflow: hidden; border-radius: 1.4rem; background: var(--beam-bg); color: var(--beam-fg); border: 1px solid var(--rule); isolation: isolate; }
+  .beam::before { content: ""; position: absolute; inset: -20%; z-index: -1;
+    opacity: var(--beam-strength);
     background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--ice-2) 85%, transparent) 46%, transparent 47%),
                 linear-gradient(115deg, transparent 52%, color-mix(in srgb, var(--ice-2) 35%, transparent) 60%, transparent 70%);
     filter: blur(6px); transform: translateX(var(--bx, 0%)); transition: transform 1.2s var(--ease); }
@@ -213,7 +230,7 @@
       linear-gradient(225deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) right / 50% 100% no-repeat,
       linear-gradient(45deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) left / 50% 100% no-repeat,
       linear-gradient(315deg, transparent 30%, color-mix(in srgb, var(--ice-2) 90%, transparent) 33%, transparent 37%) right / 50% 100% no-repeat;
-    filter: blur(10px); opacity: 0.85; }
+    filter: blur(10px); opacity: var(--beam-strength); }
   /* Vertical auto-scrolling stack with edge fade */
   .vstack { mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
   .vstack-track { animation: vscroll 36s linear infinite; }
@@ -296,6 +313,7 @@
 .hud-frame .c { position: absolute; width: 14px; height: 14px; border-color: rgb(255 255 255 / 0.45); border-style: solid; border-width: 0; }
 
 /* Footer: soft signal glow rising from the bottom edge */
+[data-theme="light"] .footer-glow { opacity: 0.6; }
 .footer-glow { background: radial-gradient(60% 55% at 50% 108%, color-mix(in srgb, #3fa9ff 70%, var(--ice-2)), color-mix(in srgb, var(--ice-2) 55%, transparent) 35%, transparent 72%); }
 /* Footer revealed from behind the page (desktop, when it fits) */
 .page { position: relative; z-index: 1; background: var(--bg); transition: background-color 0.5s; }

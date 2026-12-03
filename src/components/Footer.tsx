@@ -51,7 +51,7 @@ export function Footer() {
         </div>
       </div>
       {/* Heavy wordmark, cropped by the page edge, over the glow (after Katana's footer) */}
-      <p aria-hidden="true" className="relative -mb-[2.6vw] mt-6 select-none overflow-hidden whitespace-nowrap text-center text-[20vw] font-extrabold uppercase leading-[0.8] tracking-[-0.035em] text-white">
+      <p aria-hidden="true" className="relative -mb-[2.6vw] mt-6 select-none overflow-hidden whitespace-nowrap text-center text-[20vw] font-extrabold uppercase leading-[0.8] tracking-[-0.035em] text-[var(--wordmark)]">
         {site.name}
       </p>
     </footer>

@@ -59,7 +59,7 @@ export function ProcessSlabs() {
                 backdropFilter: "blur(6px)",
               }}
             >
-              <span className="hud absolute left-3 top-3 text-white/80" style={{ transform: "skewY(24deg)" }}>{p.n}</span>
+              <span className={`hud absolute left-3 top-3 ${on ? "text-white/90" : "text-ice"}`} style={{ transform: "skewY(24deg)" }}>{p.n}</span>
             </button>
           );
         })}

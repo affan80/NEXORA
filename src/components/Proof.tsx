@@ -21,11 +21,11 @@ export function Proof() {
         {big.map((b, i) => (
           <li key={b.k}>
             <Reveal delay={i * 0.08} className="h-full">
-              <div className="beam grid h-full min-h-[15rem] place-items-center px-6 py-10 text-center text-white">
+              <div className="beam grid h-full min-h-[15rem] place-items-center px-6 py-10 text-center">
                 <div>
                   <p className="text-[clamp(2.8rem,4.6vw,4.2rem)] font-normal leading-none tracking-[-0.05em]">{b.v}</p>
-                  <p className="hud mt-5 text-white/90">{b.k}</p>
-                  <p className="mt-2 text-[0.9rem] text-white/60">{b.s}</p>
+                  <p className="hud mt-5">{b.k}</p>
+                  <p className="mt-2 text-[0.9rem] text-[var(--beam-fg-2)]">{b.s}</p>
                 </div>
               </div>
             </Reveal>

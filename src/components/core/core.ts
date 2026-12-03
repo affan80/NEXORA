@@ -118,7 +118,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   ring.rotation.x = Math.PI / 2 - 0.26;
   rig.add(ring);
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.0035, 6, 360), ringMat);
-  ring2.rotation.x = Math.PI / 2 + 0.5;
+  ring2.rotation.x = Math.PI / 2 + 0.32;
   ring2.rotation.y = 0.4;
   rig.add(ring2);
 
@@ -137,7 +137,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     m.position.set(0, y, -3.4);
     backdrop.add(m);
   }
-  scene.add(backdrop);
+  // measurement grid kept out of the centred composition (it competed with the gem)
 
   // ── Backlight halo (opaque so the glass can refract it; edge == background) ──
   const haloCanvas = document.createElement("canvas");

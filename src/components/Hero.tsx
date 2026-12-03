@@ -27,6 +27,8 @@ export function Hero() {
   const rot = useRef<HTMLSpanElement>(null);
   const exp = useRef<HTMLSpanElement>(null);
   const fig = useRef<HTMLSpanElement>(null);
+  const textBlock = useRef<HTMLDivElement>(null);
+  const factsBar = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(-1);
   const pinned = !useSyncExternalStore(subRM, () => window.matchMedia(RM).matches, () => false);
 
@@ -56,11 +58,20 @@ export function Hero() {
       if (!core) return;
       const w = box.clientWidth, h = box.clientHeight;
       core.resize(w, h);
-      // camera: fov 30 at z 9 → half the visible width in world units
-      const halfW = Math.tan((15 * Math.PI) / 180) * 9 * (w / h);
-      core.setLayout(w < 768
-        ? { x: 0, y: -1.15, s: Math.min(0.58, halfW * 0.48), ey: 1.1, k: 0.7 }
-        : { x: halfW * 0.47, y: -0.05, s: Math.min(0.86, halfW * 0.32), dx: -halfW * 0.44 });
+      // camera: fov 30 at z 9 → visible height in world units; the mark is 2.7 units tall at s = 1
+      const H = 2 * Math.tan((15 * Math.PI) / 180) * 9;
+      const halfW = (H / 2) * (w / h);
+      const mobile = w < 768;
+      // free band between the text block and the facts strip (layout boxes, unaffected by scroll transforms)
+      const t = textBlock.current, f = factsBar.current;
+      const top = (t ? t.offsetTop + t.offsetHeight : h * 0.4) + (mobile ? 20 : 36);
+      const bottom = (f && f.offsetParent ? f.offsetTop : h) - (mobile ? 28 : 40);
+      const band = Math.max(120, bottom - top);
+      const gemPx = Math.min(band * 0.92, h * (mobile ? 0.34 : 0.42));
+      const cy = top + band / 2;
+      const s = Math.min((gemPx / h) * H / 2.7, ((mobile ? 0.82 : 0.6) * 2 * halfW) / 2.7);
+      const y = (0.5 - cy / h) * H;
+      core.setLayout({ x: 0, y, s, ey: -y, k: mobile ? 0.75 : 1.25 });
     };
 
     const place = (anchors: Anchor[], info: CoreInfo) => {
@@ -118,6 +129,7 @@ export function Hero() {
     io.observe(section);
     const ro = new ResizeObserver(layout);
     ro.observe(box);
+    document.fonts?.ready.then(layout);
 
     let last = -2;
     const ctx = gsap.context(() => {
@@ -157,7 +169,7 @@ export function Hero() {
       <ul className="sr-only">{disciplines.map((x) => <li key={x.k}>{x.k}: {x.t}</li>)}</ul>
 
       <div ref={stage} className="group/stage sticky top-0 h-[100svh] overflow-hidden">
-        <canvas ref={cv} className="absolute inset-0 block h-full w-full [mask-image:linear-gradient(to_bottom,#000_76%,transparent)]" aria-hidden="true" />
+        <canvas ref={cv} className="absolute inset-0 block h-full w-full [mask-image:linear-gradient(to_bottom,#000_88%,transparent)]" aria-hidden="true" />
         <Logo className="absolute left-1/2 top-1/2 hidden h-[44vmin] w-[44vmin] -translate-x-1/2 -translate-y-1/2 text-fg-3 group-data-[fallback=1]/stage:block" />
 
         {/* Exploded-view callouts (positions written every frame by the core) */}
@@ -175,41 +187,37 @@ export function Hero() {
           </div>
         ))}
 
-        {/* Live readouts */}
-        <div aria-hidden="true" className="hud intro-fade wrap pointer-events-none absolute inset-x-0 top-[5.6rem] hidden justify-between text-fg-3 md:flex" style={d(1)}>
+        {/* Readouts flank the gem like drawing annotations */}
+        <div aria-hidden="true" className="hud intro-fade wrap pointer-events-none absolute inset-x-0 top-[62%] hidden -translate-y-1/2 justify-between text-fg-3 lg:flex" style={d(1)}>
           <p>Fig.01 — Core<br /><span ref={fig} className="text-fg-2">Assembled</span></p>
           <p className="num text-right">Rot <span ref={rot} className="text-fg-2">000.0°</span><br />Disp <span ref={exp} className="text-fg-2">000%</span></p>
         </div>
 
-        {/* Text column (left on desktop, top on mobile); the mark sits to the right / below */}
-        <div className="hx-text wrap absolute inset-x-0 top-[12%] md:bottom-0 md:top-0 md:flex md:items-center">
-          <div className="md:max-w-[47%] md:pt-6">
-            <p className="hud intro-fade text-fg-3" style={d(0.1)}>Engineering studio — software · security · AI · cloud · design</p>
-            <p aria-hidden="true" className="t-hero mt-6">
-              <span className="intro-ln"><span style={d(0.05)}>Ideas deserve</span></span>
-              <span className="intro-ln"><span style={d(0.14)}>better</span></span>
-              <span className="intro-ln"><span style={d(0.23)}>engineering<span className="text-ice">.</span></span></span>
-            </p>
-            <div className="intro-fade" style={d(0.75)}>
-              <p className="t-body mt-7 max-w-[30rem]">Five engineers and designers working as one team. We build software, secure it, automate it and ship it.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/contact/" className="hb hb-ice">Start a project <span className="arr">→</span></Link>
-                <Link href="/services/" className="hb">Capabilities</Link>
-              </div>
+        {/* Centred headline block; the gem sits on the stage below it */}
+        <div ref={textBlock} className="hx-text wrap pointer-events-none absolute inset-x-0 top-[calc(5.25rem+2.5svh)] text-center">
+          <p className="hud intro-fade text-fg-3" style={d(0.1)}>Engineering studio — software · security · AI · cloud · design</p>
+          <p aria-hidden="true" className="t-stage mx-auto mt-5 max-w-[22ch] md:max-w-none">
+            <span className="intro-ln"><span style={d(0.05)}>Ideas deserve better engineering<span className="text-ice">.</span></span></span>
+          </p>
+          <div className="intro-fade" style={d(0.6)}>
+            <p className="t-body mx-auto mt-5 max-w-[36rem]">Five engineers and designers working as one team. We build software, secure it, automate it and ship it.</p>
+            <div className="pointer-events-auto mt-7 flex flex-wrap justify-center gap-3">
+              <Link href="/contact/" className="hb hb-ice">Start a project <span className="arr">→</span></Link>
+              <Link href="/services/" className="hb">Capabilities</Link>
             </div>
           </div>
         </div>
 
-        {/* Fact row (after Katana's hero stats) — only things that are true today */}
-        <div className="hx-intro intro-fade wrap pointer-events-none absolute inset-x-0 bottom-8 hidden md:block" style={d(1.1)}>
-          <dl className="grid grid-cols-4 border-t border-rule pt-6">
-            {[["05", "Specialists"], ["08", "Disciplines"], ["06", "Step process"], ["01", "Team · no hand-offs"]].map(([n, l]) => (
-              <div key={l}>
-                <dt className="hud text-fg-3">{l}</dt>
-                <dd className="num mt-2 text-[clamp(1.8rem,2.6vw,2.6rem)] font-normal leading-none tracking-[-0.04em]" data-count={n}>{n}</dd>
-              </div>
+        {/* Facts capsule (echoes the nav capsule) — only things that are true today */}
+        <div ref={factsBar} className="hx-intro intro-fade pointer-events-none absolute inset-x-0 bottom-[max(1.5rem,3svh)] hidden justify-center md:flex" style={d(1.1)}>
+          <ul className="capsule flex items-center divide-x divide-rule px-1 py-2">
+            {[["05", "Specialists"], ["08", "Disciplines"], ["06", "Steps"], ["01", "Team, no hand-offs"]].map(([n, l]) => (
+              <li key={l} className="flex items-baseline gap-2.5 px-5">
+                <span className="num text-[1.3rem] leading-none tracking-[-0.03em]" data-count={n}>{n}</span>
+                <span className="hud text-fg-3">{l}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
 
         {/* System view caption */}
@@ -225,8 +233,8 @@ export function Hero() {
         </div>
 
         {/* Outro bookends the opening headline */}
-        <div aria-hidden="true" className="hx-out wrap invisible pointer-events-none absolute inset-x-0 top-[14%] md:bottom-0 md:top-0 md:flex md:items-center">
-          <p className="t-hero">Five disciplines.<br /><span className="text-fg-3">One core<span className="text-ice">.</span></span></p>
+        <div aria-hidden="true" className="hx-out wrap invisible pointer-events-none absolute inset-x-0 top-[calc(5.25rem+2.5svh+1.9rem)] text-center">
+          <p className="t-stage mx-auto max-w-[16ch] md:max-w-none">Five disciplines. <span className="text-fg-3">One core<span className="text-ice">.</span></span></p>
         </div>
       </div>
     </section>
