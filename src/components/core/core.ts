@@ -7,9 +7,9 @@ import { MARK } from "@/content/mark";
  * extruded and bevelled. Imperative three.js, no React. The hero drives it with
  * scroll progress, pointer and theme.
  *
- *  progress 0.00 → 0.10  assembled logo, gently turning
- *  progress 0.10 → 0.36  exploded view: parts separate in depth (engineering diagram)
- *  progress 0.80 → 0.95  re-assembles
+ *  progress 0.00 → 0.10  dispersed: five crystal parts float freely in space
+ *  progress 0.10 → 0.50  they fly in one by one and lock into the N ("five disciplines → one core")
+ *  progress 0.50 → 1.00  assembled mark; callouts label each part
  */
 
 export type Theme = "dark" | "light";
@@ -23,7 +23,7 @@ const SIZE = 2.7; // world units across the mark
 const DEPTH = 0.62; // extrusion depth
 
 const PALETTE = {
-  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#b4c8ff", glow: "#5f8bff", exposure: 1.2, dustOpacity: 0.5, additive: true, halo: ["#22305c", "#0f162c", "#05070d"] },
+  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#c3d3ff", glow: "#5f8bff", exposure: 1.35, dustOpacity: 0.5, additive: true, halo: ["#2c3f7a", "#121a36", "#05070d"] },
   light: { bg: "#eef0f4", line: "#dbdfe7", ring: "#97a6c6", dust: "#3a5fb8", atten: "#8aa8ee", glow: "#2d63f0", exposure: 0.95, dustOpacity: 0.4, additive: false, halo: ["#ffffff", "#f7f8fb", "#eef0f4"] },
 } as const;
 
@@ -87,11 +87,19 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
 
   // ── The mark ───────────────────────────────────────────────────────────
   const base = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0.06,
-    transmission: 1, thickness: 0.9, ior: 1.45, dispersion: 6,
-    clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, envMapIntensity: 1.9,
-    attenuationDistance: 1.6, emissiveIntensity: 0,
+    color: 0xffffff, metalness: 0, roughness: 0.16, // lightly frosted: the backlight blooms through the blocks
+    transmission: 1, thickness: 1.6, ior: 1.6, dispersion: 9,
+    iridescence: 0.35, iridescenceIOR: 1.3, iridescenceThicknessRange: [180, 520],
+    clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 1, envMapIntensity: 2.4,
+    attenuationDistance: 2.2, emissiveIntensity: 0, flatShading: true,
   });
+  const SCATTER: ReadonlyArray<{ p: [number, number, number]; r: [number, number, number] }> = [
+    { p: [-1.7, 1.45, 0.9], r: [0.7, 0.9, 1.1] },
+    { p: [1.15, 1.75, -1.0], r: [-0.9, 0.5, 0.6] },
+    { p: [-1.05, -1.6, 1.3], r: [1.2, -0.7, -0.5] },
+    { p: [1.05, -1.05, 0.5], r: [-0.6, 1.25, 0.85] },
+    { p: [2.75, 0.1, -0.9], r: [0.35, -0.95, 1.35] },
+  ];
   const parts = MARK.map((_, i) => {
     const p = buildPart(i);
     const mat = base.clone();
@@ -213,35 +221,46 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     const ia = opts.reduced ? 1 : st.introStart < 0 ? 0 : expoOut(st.intro);
 
     const p = st.progress;
-    const target = smooth(0.1, 0.36, p) * (1 - smooth(0.8, 0.95, p));
-    st.explode = opts.reduced ? target : damp(st.explode, target, 5, dt);
+    const target = opts.reduced ? 1 : smooth(0.08, 0.46, p);
+    st.explode = opts.reduced ? 1 : damp(st.explode, target, 4, dt); // here: assembly amount 0 → 1
     const ex = st.explode;
 
     st.px = damp(st.px, st.tx, 2.5, dt);
     st.py = damp(st.py, st.ty, 2.5, dt);
 
-    // A flat mark should never go edge-on: oscillate instead of spinning, turn to 3/4 for the exploded view.
-    const sway = opts.reduced ? 0 : Math.sin(time * 0.45) * 0.32;
-    spin.rotation.y = sway * (1 - ex) - 0.72 * ex + p * 0.25;
-    rig.rotation.set(0.06 + st.py * 0.14 + ex * 0.22, st.px * 0.26, 0);
+    // Assembled mark sways gently (never edge-on); while dispersed the whole field drifts.
+    const wob = opts.reduced ? 0 : 1;
+    const sway = Math.sin(time * 0.45) * 0.3 * wob;
+    spin.rotation.y = sway * ex + (1 - ex) * Math.sin(time * 0.12) * 0.25 * wob;
+    rig.rotation.set(0.05 + st.py * 0.14, st.px * 0.26, 0);
     const L = st.layout;
-    rig.position.set(L.x + L.dx * ex, L.y + L.ey * ex + (opts.reduced ? 0 : Math.sin(time * 0.7) * 0.04), 0);
-    rig.scale.setScalar(L.s * (0.7 + 0.3 * ia));
+    rig.position.set(L.x + L.dx * ex, L.y + L.ey * ex + Math.sin(time * 0.7) * 0.04 * wob, 0);
+    rig.scale.setScalar(L.s * (0.8 + 0.2 * ia));
 
     parts.forEach((pt, i) => {
-      const fly = 1 - ia;
-      // exploded view: parts fan out in depth and slightly sideways, like an assembly diagram
+      const sc = SCATTER[i];
+      const fly = 1 - ia; // load intro: parts drift in from deep space
+      // staggered arrival: each part locks in slightly after the previous one
+      const a = opts.reduced ? 1 : smooth(i * 0.08, 0.6 + i * 0.08, ex);
+      const free = 1 - a;
+      const fx = sc.p[0] + Math.sin(time * 0.33 + i * 1.7) * 0.14 * wob - st.px * sc.p[2] * 0.22;
+      const fy = sc.p[1] + Math.sin(time * 0.47 + i * 0.9) * 0.2 * wob + st.py * sc.p[2] * 0.14;
+      const fz = sc.p[2] - fly * (7 + i * 1.5);
       pt.mesh.position.set(
-        pt.centroid.x + pt.k * ex * 0.42 + pt.k * fly * 1.4,
-        pt.centroid.y + (i % 2 ? 0.12 : -0.12) * ex + fly * (i % 2 ? 1.6 : -1.6),
-        pt.centroid.z + pt.k * ex * 1.05 + fly * (2.5 + i * 0.4),
+        pt.centroid.x * a + fx * free,
+        pt.centroid.y * a + fy * free,
+        pt.centroid.z * a + fz * free,
       );
-      pt.mesh.rotation.set(fly * (i % 2 ? 1.2 : -1.2), fly * 0.9 + pt.k * ex * 0.06, fly * pt.k * 0.4);
-      pt.mat.emissiveIntensity = damp(pt.mat.emissiveIntensity, st.active === i ? 0.5 : 0, 5, dt);
+      pt.mesh.rotation.set(
+        (sc.r[0] + Math.sin(time * 0.29 + i) * 0.5 * wob) * free,
+        (sc.r[1] + Math.sin(time * 0.23 + i * 2.1) * 0.6 * wob) * free,
+        (sc.r[2] + Math.sin(time * 0.19 + i * 0.7) * 0.4 * wob) * free,
+      );
+      pt.mat.emissiveIntensity = damp(pt.mat.emissiveIntensity, st.active === i ? 0.45 : 0, 5, dt);
     });
 
     ring.rotation.z += opts.reduced ? 0 : dt * 0.05;
-    camera.position.z = 9 + ex * 1.2;
+    camera.position.z = 9;
     dust.rotation.y += opts.reduced ? 0 : dt * 0.018;
     dust.position.y = Math.sin(time * 0.18) * 0.12;
     backdrop.position.x = -st.px * 0.3;
@@ -266,7 +285,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
         anchors[i].y = (-v.y * 0.5 + 0.5) * h;
         anchors[i].front = depth > centerDepth - 0.9;
       });
-      anchorsCb(anchors, { rot: spin.rotation.y, explode: ex });
+      anchorsCb(anchors, { rot: spin.rotation.y, explode: ex * (1 - smooth(0.82, 0.9, p)) });
     }
   }
   raf = requestAnimationFrame(frame);

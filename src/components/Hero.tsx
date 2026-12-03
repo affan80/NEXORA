@@ -38,6 +38,18 @@ export function Hero() {
     let dead = false;
     let n = 0;
     const coreReady = () => window.dispatchEvent(new Event("nx:core-ready"));
+    // hero facts count up once the intro starts
+    const countUp = () => {
+      if (reduced) return;
+      const els = Array.from(box.querySelectorAll<HTMLElement>("[data-count]"));
+      const t0 = performance.now() + 900;
+      const tick = (t: number) => {
+        const p = Math.min(1, Math.max(0, (t - t0) / 1300)), k = 1 - Math.pow(1 - p, 4);
+        els.forEach((e) => { e.textContent = String(Math.round(Number(e.dataset.count) * k)).padStart(2, "0"); });
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
     const fallback = () => { box.dataset.fallback = "1"; coreReady(); };
 
     const layout = () => {
@@ -76,7 +88,7 @@ export function Hero() {
         const deg = (((info.rot * 180) / Math.PI) % 360 + 360) % 360;
         if (rot.current) rot.current.textContent = `${deg.toFixed(1).padStart(5, "0")}°`;
         if (exp.current) exp.current.textContent = `${String(Math.round(info.explode * 100)).padStart(3, "0")}%`;
-        const s = info.explode > 0.5 ? "Exploded view" : "Assembled";
+        const s = info.explode > 0.5 ? "Assembled" : "Dispersed";
         if (fig.current && fig.current.textContent !== s) fig.current.textContent = s;
       }
     };
@@ -92,7 +104,7 @@ export function Hero() {
         layout();
         core.onAnchors(place);
         core.onFirstFrame(coreReady);
-        const go = () => core?.start();
+        const go = () => { core?.start(); countUp(); };
         if (document.documentElement.classList.contains("is-ready")) go();
         else window.addEventListener("nx:ready", go, { once: true });
       }).catch(fallback);
@@ -115,14 +127,14 @@ export function Hero() {
         onUpdate: (self) => {
           const p = self.progress;
           core?.setProgress(p);
-          const a = p > 0.33 && p < 0.82 ? Math.min(4, Math.floor(((p - 0.33) / 0.49) * 5)) : -1;
+          const a = p > 0.46 && p < 0.84 ? Math.min(4, Math.floor(((p - 0.46) / 0.38) * 5)) : -1;
           if (a !== last) { last = a; setActive(a); core?.setActive(a); }
         },
       });
       gsap.timeline({ scrollTrigger: { trigger: section, start: "top top", end: "bottom bottom", scrub: 0.6 } })
         .to(".hx-text", { y: -60, autoAlpha: 0, ease: "power1.in", duration: 0.13 }, 0.02)
         .to(".hx-intro", { autoAlpha: 0, y: 24, duration: 0.08 }, 0.02)
-        .fromTo(".hx-sys", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.27)
+        .fromTo(".hx-sys", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.42)
         .to(".hx-sys", { autoAlpha: 0, duration: 0.05 }, 0.82)
         .fromTo(".hx-out", { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.09 }, 0.87)
         .set({}, {}, 1);
@@ -165,8 +177,8 @@ export function Hero() {
 
         {/* Live readouts */}
         <div aria-hidden="true" className="hud intro-fade wrap pointer-events-none absolute inset-x-0 top-[5.6rem] hidden justify-between text-fg-3 md:flex" style={d(1)}>
-          <p>Fig.01 — Core<br /><span ref={fig} className="text-fg-2">Assembled</span></p>
-          <p className="num text-right">Rot <span ref={rot} className="text-fg-2">000.0°</span><br />Expl <span ref={exp} className="text-fg-2">000%</span></p>
+          <p>Fig.01 — Core<br /><span ref={fig} className="text-fg-2">Dispersed</span></p>
+          <p className="num text-right">Rot <span ref={rot} className="text-fg-2">000.0°</span><br />Assy <span ref={exp} className="text-fg-2">000%</span></p>
         </div>
 
         {/* Text column (left on desktop, top on mobile); the mark sits to the right / below */}
@@ -194,7 +206,7 @@ export function Hero() {
             {[["05", "Specialists"], ["08", "Disciplines"], ["06", "Step process"], ["01", "Team · no hand-offs"]].map(([n, l]) => (
               <div key={l}>
                 <dt className="hud text-fg-3">{l}</dt>
-                <dd className="num mt-2 text-[clamp(1.8rem,2.6vw,2.6rem)] font-normal leading-none tracking-[-0.04em]">{n}</dd>
+                <dd className="num mt-2 text-[clamp(1.8rem,2.6vw,2.6rem)] font-normal leading-none tracking-[-0.04em]" data-count={n}>{n}</dd>
               </div>
             ))}
           </dl>
