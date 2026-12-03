@@ -34,7 +34,7 @@ Static sites have no server, so the form posts JSON to `NEXT_PUBLIC_FORM_ENDPOIN
 
 ## Design system (short)
 
-- **Concept:** a precision instrument. The hero is a real-time WebGL ice "core" (three.js, physical transmission + dispersion) built from five wedges, one per discipline; scrolling opens it into an exploded "system view" with live callouts, then re-assembles it. Everything else is quiet instrumentation: section indices, hairlines, mono labels.
+- **Concept:** one core, five parts. The logo is a segmented "N" of five bars (one per discipline; geometry in `src/content/mark.ts`). The hero renders that N as a step-cut ice diamond (three.js, physical transmission + dispersion): it assembles on load, breaks into five labelled floating crystals on scroll, and re-forms for "Five disciplines. One core." Everything else is quiet instrumentation: section indices, hairlines, mono labels.
 - **Type:** Host Grotesk for everything (mixed case, weight 500 headings, tight tracking) and Martian Mono for small uppercase labels. One family + one mono, calm scale.
 - **Colour:** deep blue-black surfaces (`#05070d` / `#0b0f1a`, strokes `#151a28`), frost text `#dfe3ee`, one signal blue (`#2d63f0` fills, `#9db8ff` text accents). Day theme mirrors it on `#eef0f4`. Tokens live at the top of `src/app/globals.css`; the 3D palette in `src/components/core/core.ts`.
 - **Motion:** Lenis smooth scroll on GSAP's ticker, ScrollTrigger-pinned hero, boot sequence (once per session), five-shutter page transitions, decoding text on hover, magnetic round CTA, cursor-following spec card on the capabilities index, odometer process, footer revealed from behind the page. `prefers-reduced-motion` turns all of it off (static core, no pinning, no preloader).

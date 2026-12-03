@@ -3,37 +3,40 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { MARK } from "@/content/mark";
 
 /**
- * The NEXORA mark in glass: the five parts of the segmented "N" (one per discipline),
- * extruded and bevelled. Imperative three.js, no React. The hero drives it with
- * scroll progress, pointer and theme.
+ * The NEXORA mark cut as a diamond: the five parts of the segmented "N" (one per
+ * discipline), each a step-cut ice crystal (narrow table, two facet rings).
+ * Imperative three.js, no React. The hero drives it with scroll, pointer and theme.
  *
- *  progress 0.00 → 0.10  dispersed: five crystal parts float freely in space
- *  progress 0.10 → 0.50  they fly in one by one and lock into the N ("five disciplines → one core")
- *  progress 0.50 → 1.00  assembled mark; callouts label each part
+ *  load                   the parts fly in from deep space and lock into the N gem
+ *  progress 0.00 → 0.10   assembled N gem, swaying, rings in orbit
+ *  progress 0.10 → 0.34   it breaks apart: five crystals float freely, each labelled
+ *  progress 0.80 → 0.94   they re-form the gem ("five disciplines, one core")
  */
 
 export type Theme = "dark" | "light";
 export type Anchor = { x: number; y: number; front: boolean };
 export type CoreInfo = { rot: number; explode: number };
 export type CoreOptions = { theme: Theme; lowPower: boolean; reduced: boolean };
-export type Layout = { x: number; y: number; s: number; ey?: number; dx?: number };
+export type Layout = { x: number; y: number; s: number; ey?: number; dx?: number; k?: number };
 export type CoreApi = ReturnType<typeof createCore>;
 
 const SIZE = 2.7; // world units across the mark
-const DEPTH = 0.62; // extrusion depth
+const DEPTH = 0.3; // straight side wall; the facet crowns add BEVEL_T on each side
+const BEVEL_T = 0.24;
+const BEVEL_S = 0.14; // facet inset: leaves a narrow table on the front, like a step-cut gem
 
 const PALETTE = {
-  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#c3d3ff", glow: "#5f8bff", exposure: 1.35, dustOpacity: 0.5, additive: true, halo: ["#2c3f7a", "#121a36", "#05070d"] },
+  dark: { bg: "#05070d", line: "#121827", ring: "#33436a", dust: "#a9c4ff", atten: "#c3d3ff", glow: "#5f8bff", exposure: 1.28, dustOpacity: 0.5, additive: true, halo: ["#2c3f7a", "#121a36", "#05070d"] },
   light: { bg: "#eef0f4", line: "#dbdfe7", ring: "#97a6c6", dust: "#3a5fb8", atten: "#8aa8ee", glow: "#2d63f0", exposure: 0.95, dustOpacity: 0.4, additive: false, halo: ["#ffffff", "#f7f8fb", "#eef0f4"] },
 } as const;
 
-/** One extruded, bevelled part of the mark, centred on its own centroid. */
+/** One part of the mark, extruded with a two-ring faceted crown (step cut), centred on its own centroid. */
 function buildPart(i: number) {
   const k = SIZE / 100;
   const pts = MARK[i].map(([x, y]) => new THREE.Vector2(x * k - SIZE / 2, SIZE / 2 - y * k)); // y up, centred
   const shape = new THREE.Shape(pts);
   const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: DEPTH, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.022, bevelSegments: 3, curveSegments: 1,
+    depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL_T, bevelSize: BEVEL_S, bevelOffset: -BEVEL_S, bevelSegments: 2, curveSegments: 1,
   });
   geometry.translate(0, 0, -DEPTH / 2);
   geometry.computeBoundingBox();
@@ -87,18 +90,18 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
 
   // ── The mark ───────────────────────────────────────────────────────────
   const base = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0.16, // lightly frosted: the backlight blooms through the blocks
-    transmission: 1, thickness: 1.6, ior: 1.6, dispersion: 9,
-    iridescence: 0.35, iridescenceIOR: 1.3, iridescenceThicknessRange: [180, 520],
-    clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 1, envMapIntensity: 2.4,
-    attenuationDistance: 2.2, emissiveIntensity: 0, flatShading: true,
+    color: 0xffffff, metalness: 0, roughness: 0.035, // clear ice, like the original diamond
+    transmission: 1, thickness: 1.1, ior: 1.75, dispersion: 10,
+    iridescence: 0.3, iridescenceIOR: 1.3, iridescenceThicknessRange: [200, 600],
+    clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, envMapIntensity: 2.6,
+    attenuationDistance: 1.8, emissiveIntensity: 0, flatShading: true,
   });
   const SCATTER: ReadonlyArray<{ p: [number, number, number]; r: [number, number, number] }> = [
-    { p: [-1.7, 1.45, 0.9], r: [0.7, 0.9, 1.1] },
-    { p: [1.15, 1.75, -1.0], r: [-0.9, 0.5, 0.6] },
-    { p: [-1.05, -1.6, 1.3], r: [1.2, -0.7, -0.5] },
-    { p: [1.05, -1.05, 0.5], r: [-0.6, 1.25, 0.85] },
-    { p: [2.75, 0.1, -0.9], r: [0.35, -0.95, 1.35] },
+    { p: [-2.55, 0.85, 0.6], r: [0.7, 0.9, 1.1] },
+    { p: [-0.95, 1.65, -0.9], r: [-0.9, 0.5, 0.6] },
+    { p: [0.05, -1.35, 1.1], r: [1.2, -0.7, -0.5] },
+    { p: [1.35, 1.15, 0.2], r: [-0.6, 1.25, 0.85] },
+    { p: [2.6, -0.75, -0.7], r: [0.35, -0.95, 1.35] },
   ];
   const parts = MARK.map((_, i) => {
     const p = buildPart(i);
@@ -113,7 +116,11 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.005, 6, 360), ringMat);
   ring.rotation.x = Math.PI / 2 - 0.26;
-  // ring kept out of the composition: the mark reads cleaner on its own
+  rig.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.35, 0.0035, 6, 360), ringMat);
+  ring2.rotation.x = Math.PI / 2 + 0.5;
+  ring2.rotation.y = 0.4;
+  rig.add(ring2);
 
   // ── Measurement grid behind (bent by the glass) ────────────────────────
   const backdrop = new THREE.Group();
@@ -197,7 +204,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
   const st = {
     progress: 0, explode: 0, active: -1, introStart: -1, intro: opts.reduced ? 1 : 0,
     px: 0, py: 0, tx: 0, ty: 0, visible: true,
-    layout: { x: 0, y: 0, s: 1, ey: 0, dx: 0 } as Required<Layout>,
+    layout: { x: 0, y: 0, s: 1, ey: 0, dx: 0, k: 1 } as Required<Layout>,
   };
   let w = 1, h = 1, raf = 0, last = performance.now(), time = 0, frames = 0;
   let anchorsCb: ((a: Anchor[], info: CoreInfo) => void) | null = null;
@@ -221,30 +228,30 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     const ia = opts.reduced ? 1 : st.introStart < 0 ? 0 : expoOut(st.intro);
 
     const p = st.progress;
-    const target = opts.reduced ? 1 : smooth(0.08, 0.46, p);
-    st.explode = opts.reduced ? 1 : damp(st.explode, target, 4, dt); // here: assembly amount 0 → 1
+    // 0 = assembled N gem, 1 = dispersed crystals (system view)
+    const target = opts.reduced ? 0 : smooth(0.1, 0.34, p) * (1 - smooth(0.8, 0.94, p));
+    st.explode = opts.reduced ? 0 : damp(st.explode, target, 4, dt);
     const ex = st.explode;
 
     st.px = damp(st.px, st.tx, 2.5, dt);
     st.py = damp(st.py, st.ty, 2.5, dt);
 
-    // Assembled mark sways gently (never edge-on); while dispersed the whole field drifts.
+    // The gem sways (never edge-on); once dispersed the whole field drifts slowly.
     const wob = opts.reduced ? 0 : 1;
-    const sway = Math.sin(time * 0.45) * 0.3 * wob;
-    spin.rotation.y = sway * ex + (1 - ex) * Math.sin(time * 0.12) * 0.25 * wob;
-    rig.rotation.set(0.05 + st.py * 0.14, st.px * 0.26, 0);
+    spin.rotation.y = Math.sin(time * 0.42) * 0.36 * wob * (1 - ex) + Math.sin(time * 0.12) * 0.18 * wob * ex;
+    rig.rotation.set(0.06 + st.py * 0.14, st.px * 0.26, 0);
     const L = st.layout;
     rig.position.set(L.x + L.dx * ex, L.y + L.ey * ex + Math.sin(time * 0.7) * 0.04 * wob, 0);
-    rig.scale.setScalar(L.s * (0.8 + 0.2 * ia));
+    rig.scale.setScalar(L.s * (0.75 + 0.25 * ia));
 
     parts.forEach((pt, i) => {
       const sc = SCATTER[i];
-      const fly = 1 - ia; // load intro: parts drift in from deep space
-      // staggered arrival: each part locks in slightly after the previous one
-      const a = opts.reduced ? 1 : smooth(i * 0.08, 0.6 + i * 0.08, ex);
-      const free = 1 - a;
-      const fx = sc.p[0] + Math.sin(time * 0.33 + i * 1.7) * 0.14 * wob - st.px * sc.p[2] * 0.22;
-      const fy = sc.p[1] + Math.sin(time * 0.47 + i * 0.9) * 0.2 * wob + st.py * sc.p[2] * 0.14;
+      const fly = 1 - ia; // load intro: parts arrive from deep space and lock into the gem
+      const late = smooth(i * 0.07, 0.65 + i * 0.07, ex); // staggered break-up
+      const free = Math.max(late, fly);
+      const a = 1 - free;
+      const fx = sc.p[0] * L.k + Math.sin(time * 0.33 + i * 1.7) * 0.14 * wob - st.px * sc.p[2] * 0.22;
+      const fy = sc.p[1] * L.k + Math.sin(time * 0.47 + i * 0.9) * 0.2 * wob + st.py * sc.p[2] * 0.14;
       const fz = sc.p[2] - fly * (7 + i * 1.5);
       pt.mesh.position.set(
         pt.centroid.x * a + fx * free,
@@ -260,6 +267,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     });
 
     ring.rotation.z += opts.reduced ? 0 : dt * 0.05;
+    ring2.rotation.z -= opts.reduced ? 0 : dt * 0.03;
     camera.position.z = 9;
     dust.rotation.y += opts.reduced ? 0 : dt * 0.018;
     dust.position.y = Math.sin(time * 0.18) * 0.12;
@@ -285,7 +293,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
         anchors[i].y = (-v.y * 0.5 + 0.5) * h;
         anchors[i].front = depth > centerDepth - 0.9;
       });
-      anchorsCb(anchors, { rot: spin.rotation.y, explode: ex * (1 - smooth(0.82, 0.9, p)) });
+      anchorsCb(anchors, { rot: spin.rotation.y, explode: ex });
     }
   }
   raf = requestAnimationFrame(frame);
@@ -295,7 +303,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
     setProgress(p: number) { st.progress = p; },
     setActive(i: number) { st.active = i; },
     setPointer(x: number, y: number) { st.tx = x; st.ty = y; },
-    setLayout(l: Layout) { st.layout = { ey: 0, dx: 0, ...l }; },
+    setLayout(l: Layout) { st.layout = { ey: 0, dx: 0, k: 1, ...l }; },
     setVisible(b: boolean) { st.visible = b; if (b) last = performance.now(); },
     setTheme,
     resize(width: number, height: number) {
@@ -310,7 +318,7 @@ export function createCore(canvas: HTMLCanvasElement, opts: CoreOptions) {
       cancelAnimationFrame(raf);
       parts.forEach((pt) => { pt.geometry.dispose(); pt.mat.dispose(); });
       base.dispose();
-      ring.geometry.dispose(); ringMat.dispose();
+      ring.geometry.dispose(); ring2.geometry.dispose(); ringMat.dispose();
       vLine.dispose(); hLine.dispose(); lineMat.dispose();
       halo.geometry.dispose(); haloMat.dispose(); haloTex.dispose();
       dustGeo.dispose(); dustMat.dispose(); sprite.dispose();
