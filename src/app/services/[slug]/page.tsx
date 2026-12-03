@@ -31,7 +31,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
             <Reveal delay={0.7}><p className="lead mt-10 max-w-2xl">{s.intro}</p></Reveal>
           </div>
           <Reveal delay={0.5} className="lg:col-span-4">
-            <div className="grid aspect-square place-items-center rounded-[2rem] bg-ember text-ink"><Glyph index={i} className="h-3/4 w-3/4" /></div>
+            <div className="grid aspect-square place-items-center rounded-[2rem] bg-ember on-ember"><Glyph index={i} className="h-3/4 w-3/4" /></div>
           </Reveal>
         </div>
       </section>

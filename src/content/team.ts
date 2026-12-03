@@ -28,7 +28,7 @@ export const team: Member[] = [
     tech: ["TypeScript", "React", "Node.js", "PostgreSQL"],
     github: gh,
     linkedin: li,
-    tone: "#2F6BFF",
+    tone: "#44516F",
   },
   {
     id: "02",
@@ -39,7 +39,7 @@ export const team: Member[] = [
     tech: ["OWASP", "Python", "Burp Suite", "Linux"],
     github: gh,
     linkedin: li,
-    tone: "#2338FF",
+    tone: "#2A3550",
   },
   {
     id: "03",
@@ -50,7 +50,7 @@ export const team: Member[] = [
     tech: ["Python", "LLM APIs", "Vector search", "n8n"],
     github: gh,
     linkedin: li,
-    tone: "#0B0F17",
+    tone: "#121826",
   },
   {
     id: "04",
@@ -61,7 +61,7 @@ export const team: Member[] = [
     tech: ["AWS", "Terraform", "Docker", "GitHub Actions"],
     github: gh,
     linkedin: li,
-    tone: "#19B394",
+    tone: "#8A94AB",
   },
   {
     id: "05",
@@ -72,6 +72,6 @@ export const team: Member[] = [
     tech: ["Figma", "Design systems", "Motion", "Prototyping"],
     github: gh,
     linkedin: li,
-    tone: "#7A5CFF",
+    tone: "#6B7794",
   },
 ];

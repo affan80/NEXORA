@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Contact", description: "Tell us abou
 export default function Contact() {
   return (
     <section className="on-ink relative min-h-screen overflow-hidden bg-ink pb-24 pt-36 text-paper md:pt-44">
-      <div aria-hidden="true" className="absolute -right-[20vw] -top-[10vw] h-[60vw] w-[60vw] rounded-full bg-ember opacity-90 blur-[2px]" />
+      <div aria-hidden="true" className="absolute -right-[20vw] -top-[10vw] h-[60vw] w-[60vw] rounded-full bg-ember opacity-25 blur-3xl" />
       <div className="wrap relative grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Reveal><p className="mono mb-8 flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-ember" aria-hidden="true" />Contact</p></Reveal>

@@ -34,8 +34,8 @@ Static sites have no server, so the form posts JSON to `NEXT_PUBLIC_FORM_ENDPOIN
 
 ## Design system (short)
 
-- **Colour:** paper `#EEEAE1`, ink `#0D0D0B`, ember `#FF4A1C`, cobalt `#2338FF`, mist `#D8D3C6`
-- **Type:** Bricolage Grotesque (display, uppercase, tight), Instrument Serif italic (voice), JetBrains Mono (labels)
+- **Colour:** one hue only (slate-ice, ~222°). Light: paper `#E8EBF0`, ink `#121826`, accent `#44516F`. Dark: paper `#0D111A`, ink `#E4E8F0`, accent `#9FAAC4`. Edit the tokens at the top of `src/app/globals.css`
+- **Type:** Space Grotesk (display + body), JetBrains Mono (HUD labels). Inspired by the cold, blueprint-to-solid feel of igloo.inc
 - **Principles:** oversized editorial type · masked line reveals · section colour changes as "scenes" · sticky stacking cards · one custom animated visual (five disciplines → one core) · restraint with motion
 - **Motion:** GSAP for hero, page curtain and scroll text; CSS for reveals and sticky stacks. No custom cursor (usability) and no WebGL (weight). `prefers-reduced-motion` disables all of it.
 - **Headline options:** "Ideas deserve better engineering." (used) · "Built properly, by five." · "Five minds. One build." · "Make it work. Make it last." · "We make technology matter."

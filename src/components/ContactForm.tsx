@@ -54,7 +54,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-3xl bg-ember p-8 text-ink md:p-12">
+      <div role="status" className="rounded-3xl bg-ember on-ember p-8 md:p-12">
         <p className="mono">{demo ? "Demo mode · nothing was sent" : "Message sent"}</p>
         <h3 className="display h-lg mt-4">Thank you.</h3>
         <p className="lead mt-4 max-w-md">

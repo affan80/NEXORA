@@ -68,7 +68,7 @@ export function HeroVisual({ className = "" }: { className?: string }) {
       <g className="hv-core">
         <circle className="pulse" cx="300" cy="300" r="62" fill="var(--ember)" />
         <circle cx="300" cy="300" r="62" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <text x="300" y="306" textAnchor="middle" fontSize="20" fontWeight="800" fontFamily="var(--f-display)" fill="var(--ink)" letterSpacing="-0.5">5→1</text>
+        <text x="300" y="306" textAnchor="middle" fontSize="20" fontWeight="800" fontFamily="var(--f-display)" fill="var(--on-accent)" letterSpacing="-0.5">5→1</text>
       </g>
     </svg>
   );

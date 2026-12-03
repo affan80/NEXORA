@@ -56,7 +56,7 @@ export function ServicesList() {
       <div
         ref={prev}
         aria-hidden="true"
-        className={`pointer-events-none absolute left-0 top-0 z-10 hidden h-60 w-60 place-items-center rounded-2xl bg-ember text-ink shadow-2xl transition-[opacity,scale] duration-500 [@media(hover:hover)_and_(pointer:fine)]:grid ${active === null ? "scale-75 opacity-0" : "scale-100 opacity-100"}`}
+        className={`pointer-events-none absolute left-0 top-0 z-10 hidden h-60 w-60 place-items-center rounded-2xl bg-ember on-ember shadow-2xl transition-[opacity,scale] duration-500 [@media(hover:hover)_and_(pointer:fine)]:grid ${active === null ? "scale-75 opacity-0" : "scale-100 opacity-100"}`}
       >
         <Glyph index={active ?? 0} className="h-44 w-44" />
       </div>

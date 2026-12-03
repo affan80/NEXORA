@@ -2,7 +2,7 @@ import { process_ } from "@/content/process";
 
 /** Sticky, stacking cards. Pure CSS: no scroll handlers, mobile-safe. */
 export function ProcessStack() {
-  const tones = ["bg-paper text-ink", "bg-ember text-ink", "bg-[#1a2233] text-white", "bg-mist text-ink", "bg-paper text-ink", "bg-ember text-ink"];
+  const tones = ["bg-paper text-ink", "bg-ember on-ember", "bg-[#1a2233] text-white", "bg-mist text-ink", "bg-paper text-ink", "bg-ember on-ember"];
   return (
     <ol className="space-y-4 pb-[10vh]">
       {process_.map((s, i) => (

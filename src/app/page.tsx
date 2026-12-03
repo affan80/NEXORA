@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { HeroVisual } from "@/components/HeroVisual";
+import { Blueprint } from "@/components/Blueprint";
+import { Scramble } from "@/components/Scramble";
 import { Headline, Reveal } from "@/components/Reveal";
 import { Marquee } from "@/components/Marquee";
 import { ScrollText } from "@/components/ScrollText";
@@ -13,26 +14,27 @@ export default function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="relative min-h-[100svh] overflow-hidden pb-16 pt-32 md:pt-40">
-        <div className="wrap relative">
-          <Reveal><p className="mono mb-8 flex items-center gap-3"><span className="h-2 w-2 animate-pulse rounded-full bg-ember" aria-hidden="true" />Technology &amp; engineering studio · Five people</p></Reveal>
-          <div className="relative">
-            <HeroVisual className="pointer-events-none mx-auto mt-4 block w-[88%] max-w-[34rem] text-ink lg:absolute lg:-right-[4vw] lg:top-0 lg:mt-0 lg:w-[40vw] lg:max-w-[44rem] lg:-translate-y-[12%]" />
-            <Headline
-              as="h1"
-              delay={0.5}
-              className="display h-mega relative z-10 mt-6 lg:mt-0"
-              lines={["Ideas", "deserve", <span key="b" className="serif lowercase text-ember">better</span>, "engineering."]}
-            />
+      <section className="relative min-h-[100svh] overflow-hidden pb-14 pt-28 md:pt-32">
+        <div className="vignette pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="wrap relative flex min-h-[calc(100svh-9rem)] flex-col justify-between">
+          <div className="flex items-start justify-between gap-6">
+            <p className="hud"><Scramble text="NEXORA // SYS 5.0" delay={0.2} /><br /><Scramble text="STATUS: ONLINE" delay={0.5} /></p>
+            <p className="hud hidden text-right sm:block"><Scramble text="01 BUILD · 02 SECURE" delay={0.4} /><br /><Scramble text="03 AUTOMATE · 04 SHIP" delay={0.6} /><br /><Scramble text="05 DESIGN" delay={0.8} /></p>
           </div>
-          <div className="relative z-10 mt-12 grid items-end gap-8 md:grid-cols-12">
-            <Reveal delay={1.1} className="md:col-span-5">
-              <p className="lead">NEXORA is five engineers and designers who work as one team. We build software, secure it, automate it and ship it, so your idea gets the engineering it deserves.</p>
-            </Reveal>
-            <Reveal delay={1.25} className="flex flex-wrap items-center gap-4 md:col-span-7 md:justify-end">
-              <Link href="/contact/" className="btn btn-solid text-lg">Start a project →</Link>
-              <Link href="/services/" className="btn text-lg">What we do</Link>
-            </Reveal>
+
+          <Blueprint className="pointer-events-none mx-auto my-4 block w-full max-w-[40rem] text-ink lg:absolute lg:right-[-3vw] lg:top-1/2 lg:my-0 lg:w-[48vw] lg:max-w-[52rem] lg:-translate-y-[52%]" />
+
+          <div className="relative z-10 mt-4">
+            <Headline as="h1" delay={0.5} className="display h-mega" lines={["Ideas deserve", <span key="b">better <span className="text-ember">engineering.</span></span>]} />
+            <div className="mt-8 grid items-end gap-8 md:grid-cols-12">
+              <Reveal delay={1.1} className="md:col-span-5">
+                <p className="lead">Five engineers and designers working as one team. We build software, secure it, automate it and ship it, so your idea gets the engineering it deserves.</p>
+              </Reveal>
+              <Reveal delay={1.25} className="flex flex-wrap items-center gap-4 md:col-span-7 md:justify-end">
+                <Link href="/contact/" className="btn btn-solid text-lg">Start a project →</Link>
+                <Link href="/services/" className="btn text-lg">What we do</Link>
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>

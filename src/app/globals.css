@@ -1,27 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f4f6f9;
-  --ink: #0b0f17;
-  --ember: #2f6bff;
-  --cobalt: #0b0f17;
-  --mist: #e4e9f0;
+  /* ONE hue (slate-ice, ~222deg). Everything is a tint/shade of it. */
+  --paper: #e8ebf0;
+  --ink: #121826;
+  --mist: #d6dbe4;
+  --ember: #44516f;      /* accent = mid slate, same hue */
+  --on-accent: #f1f3f7;
+  --cobalt: #121826;
+  --grid: rgba(18, 24, 38, 0.05);
+  --glow: rgba(255, 255, 255, 0.65);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --grid: rgba(11, 15, 23, 0.045);
   color-scheme: light;
 }
-
-/* Dark theme: page flips; .on-ink sections stay dark in BOTH themes */
 [data-theme="dark"] {
-  --paper: #0b0f17;
-  --ink: #eef1f6;
-  --mist: #151c29;
-  --grid: rgba(255, 255, 255, 0.05);
+  --paper: #0d111a;
+  --ink: #e4e8f0;
+  --mist: #161c28;
+  --ember: #9faac4;
+  --on-accent: #0d111a;
+  --grid: rgba(159, 170, 196, 0.06);
+  --glow: rgba(159, 170, 196, 0.14);
   color-scheme: dark;
 }
-.on-ink { --ink: #0b0f17; --paper: #f4f6f9; --mist: #e4e9f0; --grid: transparent; color-scheme: dark; }
-[data-theme="dark"] .on-ink { --ink: #05070c; }
-.on-ink { background-image: none; }
+/* Dark scenes stay dark in BOTH themes */
+.on-ink { --ink: #0d111a; --paper: #e8ebf0; --mist: #d6dbe4; --ember: #9faac4; --on-accent: #0d111a; --grid: transparent; color-scheme: dark; background-image: none; }
+[data-theme="dark"] .on-ink { --ink: #070a10; }
+.on-ember { color: var(--on-accent); }
 
 @theme inline {
   --color-paper: var(--paper);
@@ -36,8 +41,8 @@
 html { scroll-behavior: smooth; background: var(--paper); transition: background-color 0.4s; }
 body {
   background-color: var(--paper);
-  background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 64px 64px;
+  background-image: radial-gradient(90% 60% at 50% 0%, var(--glow), transparent 70%), linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
   color: var(--ink);
   font-family: var(--f-display), system-ui, sans-serif;
   overflow-x: clip;
@@ -53,8 +58,8 @@ body {
 /* Type */
 .display {
   font-family: var(--f-display), system-ui, sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
   line-height: 0.98;
 }
 .serif { font-family: var(--f-mono), monospace; font-style: normal; font-weight: 500; letter-spacing: -0.03em; }
@@ -83,12 +88,13 @@ body {
 }
 .btn::before { content: ""; position: absolute; inset: 0; background: var(--ember); transform: translateY(101%); transition: transform 0.5s var(--ease); z-index: -1; border-radius: inherit; }
 .btn:hover::before, .btn:focus-visible::before { transform: none; }
-.btn:hover, .btn:focus-visible { color: #fff; border-color: var(--ember); }
-.btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.btn-ember { background: var(--ember); color: #fff; border-color: var(--ember); }
+.btn:hover, .btn:focus-visible { color: var(--on-accent); border-color: var(--ember); }
+.btn-solid { background: var(--ink); color: var(--paper); border-color: var(--ink); box-shadow: 0 0 0 0 var(--glow); transition: box-shadow 0.5s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease); }
+.btn-solid:hover { box-shadow: 0 0 32px 4px var(--glow); }
+.btn-ember { background: var(--ember); color: var(--on-accent); border-color: var(--ember); }
 .btn-ember::before { background: var(--paper); }
 .btn-ember:hover, .btn-ember:focus-visible { color: var(--ink); border-color: var(--paper); }
-.on-ink .btn-ember:hover, .on-ink .btn-ember:focus-visible { color: #0b0f17; }
+
 
 /* Link underline */
 .ul { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.5s var(--ease); }
@@ -152,3 +158,9 @@ body {
 .tt-knob svg { grid-area: 1 / 1; width: 1.05rem; height: 1.05rem; color: var(--tt-ic); transition: opacity 0.4s, transform 0.7s var(--ease); }
 .tt-sun { opacity: 1; transform: rotate(0); } .tt-moon { opacity: 0; transform: rotate(-90deg) scale(0.6); }
 [data-theme="dark"] .tt-sun { opacity: 0; transform: rotate(90deg) scale(0.6); } [data-theme="dark"] .tt-moon { opacity: 1; transform: none; }
+
+/* Blueprint hero */
+.bp-glow { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ink) 35%, transparent)); }
+[data-theme="dark"] .bp-glow { filter: drop-shadow(0 0 6px rgba(200, 212, 240, 0.55)); }
+.hud { font-family: var(--f-mono), monospace; font-size: 0.64rem; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.9; opacity: 0.7; }
+.vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, var(--ink) 12%, transparent) 100%); }

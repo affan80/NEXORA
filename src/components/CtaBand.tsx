@@ -3,7 +3,7 @@ import { Headline, Reveal } from "./Reveal";
 import { site } from "@/content/site";
 
 export function CtaBand({ tone = "ember" }: { tone?: "ember" | "ink" }) {
-  const cls = tone === "ember" ? "bg-ember text-ink" : "on-ink bg-ink text-paper";
+  const cls = tone === "ember" ? "bg-ember on-ember" : "on-ink bg-ink text-paper";
   return (
     <section className={`${cls} py-20 md:py-28`}>
       <div className="wrap">
