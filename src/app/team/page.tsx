@@ -12,32 +12,43 @@ export const metadata: Metadata = { title: "Team", description: "The five people
 export default function Team() {
   return (
     <>
-      <PageHero eyebrow="Team" lines={["The", <span key="f" className="serif lowercase text-ember">five.</span>]} lead="Five specialists. You’ll talk to all of them if your project needs it." />
-      {site.showPlaceholderNotices && (
-        <div className="wrap"><p className="mono mb-10 inline-block rounded-full border border-dashed border-ink px-4 py-2">Placeholder profiles · edit src/content/team.ts</p></div>
-      )}
+      <PageHero eyebrow="Team" lines={["The", <span key="f" className="text-fg-3">five.</span>]} lead="Five specialists. You’ll talk to all of them if your project needs it.">
+        {site.showPlaceholderNotices && <p className="hud mt-10 inline-block border border-dashed border-rule-2 px-3 py-2 text-fg-3">Placeholder profiles · edit src/content/team.ts</p>}
+      </PageHero>
+
       <section aria-label="Team members">
         {team.map((m, i) => (
-          <article key={m.id} className={`${i % 2 ? "on-ink bg-ink text-paper" : "bg-paper"} border-t border-current/20 py-16 md:py-28`}>
-            <div className={`wrap grid gap-10 md:grid-cols-12 ${i % 2 ? "" : ""}`}>
-              <div className={`md:col-span-4 ${i % 2 ? "md:order-2 md:col-start-9" : ""}`}>
-                <Reveal className="md:sticky md:top-28"><div className="aspect-[4/5] overflow-hidden rounded-3xl"><Portrait m={m} /></div></Reveal>
+          <article key={m.id} data-section={`0${i + 1} / ${m.name}`} className="border-t border-rule py-16 md:py-24">
+            <div className="wrap grid gap-10 md:grid-cols-12">
+              <div className="md:col-span-4">
+                <Reveal className="group md:sticky md:top-28">
+                  <div className="hud flex justify-between text-fg-3"><span>Dossier ID—{m.id}</span><span>{i + 1} / 5</span></div>
+                  <div className="ticks relative mt-3 aspect-[4/5] overflow-hidden"><Portrait m={m} /><span className="scanline" /></div>
+                </Reveal>
               </div>
-              <div className={`md:col-span-7 ${i % 2 ? "md:order-1" : "md:col-start-6"}`}>
-                <Reveal><span className="display text-[clamp(3.6rem,9.28vw,7.5rem)] leading-[0.8] text-ember">{m.id}</span></Reveal>
-                <Reveal delay={0.1}><h2 className="display h-lg mt-6">{m.name}</h2></Reveal>
-                <Reveal delay={0.15}><p className="mono mt-5">{m.role}</p><p className="serif mt-3 text-3xl md:text-4xl">{m.specialization}</p></Reveal>
-                <Reveal delay={0.2}><p className="lead mt-8 max-w-xl">{m.bio}</p></Reveal>
-                <Reveal delay={0.25}>
-                  <ul className="mono mt-8 flex flex-wrap gap-2">{m.tech.map((t) => <li key={t} className="rounded-full border border-current/50 px-3 py-1.5">{t}</li>)}</ul>
-                  <SocialLinks m={m} className="mt-8" />
+              <div className="md:col-span-7 md:col-start-6">
+                <Reveal><p className="hud text-fg-3">{m.role}</p></Reveal>
+                <Reveal delay={0.08}><h2 className="t-h2 mt-6">{m.name}</h2></Reveal>
+                <Reveal delay={0.14}><p className="t-lead mt-6">{m.specialization}</p></Reveal>
+                <Reveal delay={0.2}><p className="t-body mt-6 max-w-[54ch]">{m.bio}</p></Reveal>
+                <Reveal delay={0.26}>
+                  <dl className="mt-10 border-t border-rule">
+                    <div className="grid gap-3 border-b border-rule py-5 sm:grid-cols-[9rem_1fr]">
+                      <dt className="hud text-fg-3">Stack</dt>
+                      <dd className="flex flex-wrap gap-2">{m.tech.map((t) => <span key={t} className="hud border border-rule-2 px-2.5 py-1.5">{t}</span>)}</dd>
+                    </div>
+                    <div className="grid gap-3 border-b border-rule py-5 sm:grid-cols-[9rem_1fr]">
+                      <dt className="hud text-fg-3">Links</dt>
+                      <dd><SocialLinks m={m} /></dd>
+                    </div>
+                  </dl>
                 </Reveal>
               </div>
             </div>
           </article>
         ))}
       </section>
-      <CtaBand />
+      <CtaBand index="06" />
     </>
   );
 }

@@ -1,13 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Host_Grotesk, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/content/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Preloader } from "@/components/Preloader";
+import { TransitionLayer } from "@/components/TransitionLayer";
+import { Cursor } from "@/components/Cursor";
 
-const display = Inter({ variable: "--f-display", subsets: ["latin"], display: "swap" });
-const mono = JetBrains_Mono({ variable: "--f-mono", subsets: ["latin"] });
+// One normal-width grotesk for everything (display + text), mixed case.
+const display = Host_Grotesk({ variable: "--f-display", subsets: ["latin"], display: "swap" });
+// Martian Mono (narrowed via wdth) for every HUD label.
+const mono = Martian_Mono({ variable: "--f-mono", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -18,7 +23,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f8fc", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#05070d", width: "device-width", initialScale: 1 };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -30,21 +35,31 @@ const jsonLd = {
   sameAs: site.socials.map((s) => s.href),
 };
 
+// Runs before paint: JS flag, theme (night is the art-directed default), skip boot sequence on repeat visits.
+const boot =
+  "var d=document.documentElement;d.classList.add('js');try{d.dataset.theme=localStorage.getItem('theme')||'dark';if(sessionStorage.getItem('nx-boot'))d.classList.add('booted')}catch(e){d.dataset.theme='dark'}";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
+        <a href="#main" className="hud sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[210] focus:bg-fg focus:px-4 focus:py-3 focus:text-bg">
           Skip to content
         </a>
         <SmoothScroll />
+        <Preloader />
+        <TransitionLayer />
         <Header />
-        <main id="main">{children}</main>
+        <div className="page">
+          <main id="main">{children}</main>
+        </div>
         <Footer />
+        <Cursor />
+        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );

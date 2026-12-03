@@ -34,11 +34,11 @@ Static sites have no server, so the form posts JSON to `NEXT_PUBLIC_FORM_ENDPOIN
 
 ## Design system (short)
 
-- **Look:** modern SaaS: soft aurora gradients, glass cards with cursor-following spotlight borders, bento grids, a floating-glass navbar with a services mega-menu, gradient accent text
-- **Colour:** neutral ramp + one indigo→violet brand gradient. Light: paper `#F7F8FC`, ink `#0A0E1F`, accent `#4F46E5`. Dark: paper `#05070F`, accent `#8B93FF`. Edit the tokens at the top of `src/app/globals.css`
-- **Type:** Inter (display + body), JetBrains Mono (labels)
-- **Motion:** Lenis inertial scrolling synced to GSAP · ScrollTrigger timeline · pointer-tilt hero · CSS reveals. `prefers-reduced-motion` disables all of it
-- **Page sections:** hero + product mock → tech marquee → pillars → services bento → scroll timeline → engagement models → lab → team → FAQ → CTA
+- **Concept:** a precision instrument. The hero is a real-time WebGL ice "core" (three.js, physical transmission + dispersion) built from five wedges, one per discipline; scrolling opens it into an exploded "system view" with live callouts, then re-assembles it. Everything else is quiet instrumentation: section indices, hairlines, mono labels.
+- **Type:** Host Grotesk for everything (mixed case, weight 500 headings, tight tracking) and Martian Mono for small uppercase labels. One family + one mono, calm scale.
+- **Colour:** deep blue-black surfaces (`#05070d` / `#0b0f1a`, strokes `#151a28`), frost text `#dfe3ee`, one signal blue (`#2d63f0` fills, `#9db8ff` text accents). Day theme mirrors it on `#eef0f4`. Tokens live at the top of `src/app/globals.css`; the 3D palette in `src/components/core/core.ts`.
+- **Motion:** Lenis smooth scroll on GSAP's ticker, ScrollTrigger-pinned hero, boot sequence (once per session), five-shutter page transitions, decoding text on hover, magnetic round CTA, cursor-following spec card on the capabilities index, odometer process, footer revealed from behind the page. `prefers-reduced-motion` turns all of it off (static core, no pinning, no preloader).
+- **Credits:** bracket/roll button ideas drew on Uiverse.io (MIT) patterns; mood references igloo.inc (Awwwards Site of the Year 2024) and katana.network.
 
 ## Honesty rules built in
 No invented clients, testimonials, stats or products. Lab statuses are `Concept | Prototype | In progress | Internal use | Open source`. Sample entries are flagged "Sample entry" while `showPlaceholderNotices` is true.
