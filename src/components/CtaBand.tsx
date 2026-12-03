@@ -1,16 +1,23 @@
 import Link from "next/link";
-import { Headline, Reveal } from "./Reveal";
-import { site } from "@/content/site";
+import { Reveal } from "./Reveal";
+import { CopyEmail } from "./CopyEmail";
 
-export function CtaBand({ tone = "ember" }: { tone?: "ember" | "ink" }) {
-  const cls = tone === "ember" ? "bg-ember on-ember" : "on-ink bg-ink text-paper";
+/** Closing call to action: rounded panel with chevron light beams (after Katana's closing block). */
+export function CtaBand({ index = "07" }: { index?: string }) {
   return (
-    <section className={`${cls} py-20 md:py-28`}>
+    <section data-section={`${index} / Next step`} className="py-20 md:py-28">
       <div className="wrap">
-        <Headline className="display h-xl" lines={["Let’s make", "something", <span key="m" className="serif lowercase">matter.</span>]} />
-        <Reveal className="mt-12 flex flex-wrap items-center gap-6">
-          <Link href="/contact/" className={`btn text-lg ${tone === "ember" ? "btn-solid" : "btn-ember"}`}>Start a project →</Link>
-          <a href={`mailto:${site.email}`} className="ul text-xl font-semibold">{site.email}</a>
+        <Reveal>
+          <div className="beam !rounded-[2rem] px-6 py-24 text-center before:!hidden md:py-36">
+            <div className="chevrons" aria-hidden="true" />
+            <p className="hud text-[var(--beam-fg-2)]">Enquiries open</p>
+            <h2 className="t-h1 mx-auto mt-6 max-w-[16ch]">Let’s build something worth shipping.</h2>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/contact/" className="hb hb-ice">Start a project</Link>
+              <Link href="/services/" className="hb !border-[var(--beam-line)] !bg-transparent !text-[var(--beam-fg)]">Capabilities</Link>
+            </div>
+            <div className="mt-8 text-[0.95rem] text-[var(--beam-fg-2)] [&_button]:!text-[var(--beam-fg-2)]"><CopyEmail /></div>
+          </div>
         </Reveal>
       </div>
     </section>

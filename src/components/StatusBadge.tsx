@@ -1,13 +1,19 @@
 import type { LabStatus } from "@/content/lab";
 
-const tone: Record<LabStatus, string> = {
-  Concept: "border-dashed border-ink/60 text-ink/70",
-  Prototype: "border-ink text-ink",
-  "In progress": "border-ember bg-ember/15 text-ink",
-  "Internal use": "border-ink bg-ink text-paper",
-  "Open source": "border-[#1a2233] bg-[#1a2233] text-white",
+const mark: Record<LabStatus, string> = {
+  Concept: "border border-current",
+  Prototype: "bg-fg-2",
+  "In progress": "live !rounded-none",
+  "Internal use": "bg-fg",
+  "Open source": "bg-ice",
 };
 
+/** Status readout: [■ PROTOTYPE]. The mark encodes the stage; the word says it. */
 export function StatusBadge({ status }: { status: LabStatus }) {
-  return <span className={`mono inline-flex items-center rounded-full border px-3 py-1.5 ${tone[status]}`}>{status}</span>;
+  return (
+    <span className="hud inline-flex items-center gap-2 bg-bg/85 px-2.5 py-1.5 text-fg backdrop-blur-sm">
+      <span className={`inline-block h-[6px] w-[6px] ${mark[status]}`} aria-hidden="true" />
+      {status}
+    </span>
+  );
 }

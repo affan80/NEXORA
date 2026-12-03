@@ -34,11 +34,11 @@ Static sites have no server, so the form posts JSON to `NEXT_PUBLIC_FORM_ENDPOIN
 
 ## Design system (short)
 
-- **Colour:** one hue only (slate-ice, ~222°). Light: paper `#E8EBF0`, ink `#121826`, accent `#44516F`. Dark: paper `#0D111A`, ink `#E4E8F0`, accent `#9FAAC4`. Edit the tokens at the top of `src/app/globals.css`
-- **Type:** Space Grotesk (display + body), JetBrains Mono (HUD labels). Inspired by the cold, blueprint-to-solid feel of igloo.inc
-- **Principles:** oversized editorial type · masked line reveals · section colour changes as "scenes" · sticky stacking cards · one custom animated visual (five disciplines → one core) · restraint with motion
-- **Motion:** GSAP for hero, page curtain and scroll text; CSS for reveals and sticky stacks. No custom cursor (usability) and no WebGL (weight). `prefers-reduced-motion` disables all of it.
-- **Headline options:** "Ideas deserve better engineering." (used) · "Built properly, by five." · "Five minds. One build." · "Make it work. Make it last." · "We make technology matter."
+- **Concept:** one core, five parts. The logo is a segmented "N" of five bars (one per discipline; geometry in `src/content/mark.ts`). The hero renders that N as a step-cut ice diamond (three.js, physical transmission + dispersion): it assembles on load, breaks into five labelled floating crystals on scroll, and re-forms for "Five disciplines. One core." Everything else is quiet instrumentation: section indices, hairlines, mono labels.
+- **Type:** Host Grotesk for everything (mixed case, weight 500 headings, tight tracking) and Martian Mono for small uppercase labels. One family + one mono, calm scale.
+- **Colour:** deep blue-black surfaces (`#05070d` / `#0b0f1a`, strokes `#151a28`), frost text `#dfe3ee`, one signal blue (`#2d63f0` fills, `#9db8ff` text accents). Day theme mirrors it on `#eef0f4`. Tokens live at the top of `src/app/globals.css`; the 3D palette in `src/components/core/core.ts`.
+- **Motion:** Lenis smooth scroll on GSAP's ticker, ScrollTrigger-pinned hero, boot sequence (once per session), five-shutter page transitions, decoding text on hover, magnetic round CTA, cursor-following spec card on the capabilities index, odometer process, footer revealed from behind the page. `prefers-reduced-motion` turns all of it off (static core, no pinning, no preloader).
+- **Credits:** bracket/roll button ideas drew on Uiverse.io (MIT) patterns; mood references igloo.inc (Awwwards Site of the Year 2024) and katana.network.
 
 ## Honesty rules built in
 No invented clients, testimonials, stats or products. Lab statuses are `Concept | Prototype | In progress | Internal use | Open source`. Sample entries are flagged "Sample entry" while `showPlaceholderNotices` is true.

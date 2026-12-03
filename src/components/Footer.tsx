@@ -1,44 +1,59 @@
 import Link from "next/link";
 import { nav, site } from "@/content/site";
 import { services } from "@/content/services";
+import { CopyEmail } from "./CopyEmail";
+import { LocalTime } from "./LocalTime";
+import { BackToTop } from "./BackToTop";
+import { Lockup } from "./Logo";
 
+/** Closing block + link columns over a soft signal glow. Revealed from behind the page on desktop. */
 export function Footer() {
+  const col = "hud mb-5 text-fg-3";
+  const item = "text-[0.95rem] text-fg-2 transition-colors hover:text-fg";
   return (
-    <footer className="on-ink bg-ink text-paper">
-      <div className="wrap pb-6 pt-20 md:pt-28">
-        <div className="grid gap-14 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="serif text-3xl leading-tight md:text-4xl">{site.tagline}</p>
-            <a href={`mailto:${site.email}`} className="ul mt-8 inline-block text-xl font-semibold">{site.email}</a>
-            {site.location && <p className="mono mt-3 text-paper/60">{site.location}</p>}
+    <footer className="footer-reveal relative overflow-hidden border-t border-rule bg-bg-2 text-fg">
+      <div className="footer-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="wrap relative flex flex-col justify-between gap-16 pb-8 pt-20 md:pt-24">
+        <div className="grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="hud text-fg-3">Start here</p>
+            <p className="t-h1 mt-6 max-w-[14ch]">Have an idea worth <span className="text-ice">engineering?</span></p>
+            <p className="t-body mt-6 max-w-[40ch]">Tell us what you’re building. We read every enquiry, and if we’re not the right fit we’ll say so.</p>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-5">
+              <Link href="/contact/" className="hb hb-ice">Start a project <span className="arr">→</span></Link>
+              <CopyEmail className="text-[0.98rem]" />
+            </div>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 md:col-span-7 md:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-5 lg:col-start-8">
             <div>
-              <h2 className="mono mb-4 text-paper/50">Explore</h2>
-              <ul className="space-y-2">{nav.map((n) => (<li key={n.href}><Link className="ul" href={n.href}>{n.label}</Link></li>))}</ul>
+              <h2 className={col}>Company</h2>
+              <ul className="space-y-3">{nav.map((n) => <li key={n.href}><Link href={n.href} className={item}>{n.label}</Link></li>)}</ul>
             </div>
-            <div className="col-span-2 md:col-span-1">
-              <h2 className="mono mb-4 text-paper/50">Services</h2>
-              <ul className="space-y-2">{services.map((s) => (<li key={s.slug}><Link className="ul" href={`/services/${s.slug}/`}>{s.title}</Link></li>))}</ul>
+            <div className="col-span-2 sm:col-span-1">
+              <h2 className={col}>Capabilities</h2>
+              <ul className="space-y-3">{services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}/`} className={item}>{s.title}</Link></li>)}</ul>
             </div>
             <div>
-              <h2 className="mono mb-4 text-paper/50">Elsewhere</h2>
-              <ul className="space-y-2">
-                {site.socials.map((s) => (<li key={s.label}><a className="ul" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>))}
-                <li><Link className="ul" href="/privacy/">Privacy</Link></li>
-                <li><Link className="ul" href="/terms/">Terms</Link></li>
+              <h2 className={col}>Connect</h2>
+              <ul className="space-y-3">
+                {site.socials.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer" className={item}>{s.label} ↗</a></li>)}
+                <li><Link href="/privacy/" className={item}>Privacy</Link></li>
+                <li><Link href="/terms/" className={item}>Terms</Link></li>
               </ul>
             </div>
           </nav>
         </div>
-        <div className="display mt-20 select-none text-[clamp(2.88rem,13.34vw,13.0rem)] leading-[0.75] text-paper/95" aria-hidden="true">
-          {site.name}<span className="text-ember">.</span>
-        </div>
-        <p className="mono mt-8 flex flex-wrap justify-between gap-2 border-t border-paper/15 pt-5 text-paper/50">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-rule pt-6 text-[0.88rem] text-fg-3">
+          <Lockup className="text-[1rem] text-fg" />
           <span>© {new Date().getFullYear()} {site.legalName}</span>
-          <span>Five people. Many disciplines.</span>
-        </p>
+          <span className="hud">Local <LocalTime /></span>
+          <BackToTop className="transition-colors hover:text-fg" />
+        </div>
       </div>
+      {/* Heavy wordmark, cropped by the page edge, over the glow (after Katana's footer) */}
+      <p aria-hidden="true" className="relative -mb-[2.6vw] mt-6 select-none overflow-hidden whitespace-nowrap text-center text-[20vw] font-extrabold uppercase leading-[0.8] tracking-[-0.035em] text-[var(--wordmark)]">
+        {site.name}
+      </p>
     </footer>
   );
 }

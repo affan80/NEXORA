@@ -4,61 +4,71 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { services } from "@/content/services";
 import { Glyph } from "./Glyph";
-import { Reveal } from "./Reveal";
 
-/** Numbered oversized list. On fine pointers a glyph preview follows the cursor. */
+/**
+ * Capabilities index. Oversized rows; on fine pointers a "spec card" with the
+ * service's schematic follows the cursor (and replaces it).
+ */
 export function ServicesList() {
   const [active, setActive] = useState<number | null>(null);
-  const box = useRef<HTMLDivElement>(null);
-  const prev = useRef<HTMLDivElement>(null);
-  const fine = useRef(false);
+  const card = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fine.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine.current || !prev.current) return;
-    const x = gsap.quickTo(prev.current, "x", { duration: 0.6, ease: "power3.out" });
-    const y = gsap.quickTo(prev.current, "y", { duration: 0.6, ease: "power3.out" });
-    const move = (e: PointerEvent) => {
-      const r = box.current?.getBoundingClientRect();
-      if (r) { x(e.clientX - r.left + 28); y(e.clientY - r.top - 120); }
-    };
-    const el = box.current;
-    el?.addEventListener("pointermove", move);
-    return () => el?.removeEventListener("pointermove", move);
+    const el = card.current;
+    if (!el || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { xPercent: -50, yPercent: -50 });
+    const x = gsap.quickTo(el, "x", { duration: 0.55, ease: "power3.out" });
+    const y = gsap.quickTo(el, "y", { duration: 0.55, ease: "power3.out" });
+    const r = gsap.quickTo(el, "rotation", { duration: 0.8, ease: "power3.out" });
+    let lx = 0;
+    const move = (e: PointerEvent) => { x(e.clientX); y(e.clientY); r(Math.max(-8, Math.min(8, (e.clientX - lx) * 0.4))); lx = e.clientX; };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
   }, []);
 
+  const s = services[active ?? 0];
+  const i = active ?? 0;
+
   return (
-    <div ref={box} className="relative" onPointerLeave={() => setActive(null)}>
-      <ul>
-        {services.map((s, i) => (
-          <li key={s.slug} className="border-t border-ink/80 last:border-b">
-            <Reveal delay={i * 0.04}>
-              <Link
-                href={`/services/${s.slug}/`}
-                onPointerEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onBlur={() => setActive(null)}
-                className={`group flex items-center justify-between gap-4 py-5 transition-all duration-500 md:py-7 ${active !== null && active !== i ? "opacity-30" : ""}`}
-              >
-                <span className="flex min-w-0 items-baseline gap-4 md:gap-10">
-                  <span className="mono w-7 shrink-0 md:w-10">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="min-w-0">
-                    <span className="display block text-[clamp(1.55rem,3.6vw,3.25rem)] transition-transform duration-500 group-hover:translate-x-4 group-focus-visible:translate-x-4">{s.title}</span>
-                    <span className="mt-2 block max-w-xl text-base font-medium text-ink/70 md:hidden">{s.short}</span>
-                  </span>
-                </span>
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink text-xl transition-all duration-500 group-hover:rotate-[-45deg] group-hover:bg-ember group-hover:text-paper md:h-16 md:w-16">→</span>
-              </Link>
-            </Reveal>
+    <div onPointerLeave={() => setActive(null)}>
+      <ul className="border-t border-rule">
+        {services.map((sv, k) => (
+          <li key={sv.slug} className="border-b border-rule">
+            <Link
+              href={`/services/${sv.slug}/`}
+              data-cursor="hide"
+              onPointerEnter={() => setActive(k)}
+              onFocus={() => setActive(k)}
+              onBlur={() => setActive(null)}
+              className="row relative isolate grid grid-cols-12 items-center gap-x-[var(--gutter)] py-6 md:py-8"
+            >
+              <span className="row-fill" aria-hidden="true" />
+              <span className="hud num col-span-2 text-fg-3 md:col-span-1">{String(k + 1).padStart(2, "0")}</span>
+              <span className="row-t col-span-9 md:col-span-7">
+                <span className="t-row block">{sv.title}</span>
+                <span className="t-body mt-2 block md:hidden">{sv.short}</span>
+              </span>
+              <span className="hud col-span-3 hidden text-fg-3 md:block">{sv.stack.slice(0, 3).join(" · ")}</span>
+              <span className="row-a col-span-1 justify-self-end text-2xl font-light md:text-3xl" aria-hidden="true">→</span>
+            </Link>
           </li>
         ))}
       </ul>
+
       <div
-        ref={prev}
+        ref={card}
         aria-hidden="true"
-        className={`pointer-events-none absolute left-0 top-0 z-10 hidden h-60 w-60 place-items-center rounded-2xl bg-ember on-ember shadow-2xl transition-[opacity,scale] duration-500 [@media(hover:hover)_and_(pointer:fine)]:grid ${active === null ? "scale-75 opacity-0" : "scale-100 opacity-100"}`}
+        className={`pointer-events-none fixed left-0 top-0 z-[65] hidden w-[16.5rem] transition-[opacity,scale] duration-500 [@media(hover:hover)_and_(pointer:fine)]:block ${active === null ? "scale-90 opacity-0" : "scale-100 opacity-100"}`}
       >
-        <Glyph index={active ?? 0} className="h-44 w-44" />
+        <div className="overflow-hidden rounded-[1.2rem] border border-rule bg-bg-2/95 p-3.5 backdrop-blur-md">
+          <div className="hud flex justify-between text-fg-3"><span>Spec {String(i + 1).padStart(2, "0")}/08</span><span>{s.what.length} scopes</span></div>
+          <div className="relative my-3 grid aspect-[4/3] place-items-center overflow-hidden border border-rule text-fg">
+            <Glyph index={i} className="h-28 w-28" />
+            <span className="scanline scan-on" />
+          </div>
+          <p className="hud text-fg-2">{s.title}</p>
+          <p className="hud mt-1 text-fg-3">→ {s.deliverables[0]}</p>
+        </div>
       </div>
     </div>
   );
