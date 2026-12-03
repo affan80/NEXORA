@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/content/site";
 
 export function Header() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // menu is open only for the path it was opened on, so navigating closes it
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = (v: boolean | ((o: boolean) => boolean)) => setOpenAt((cur) => ((typeof v === "function" ? v(cur === pathname) : v) ? pathname : null));
   const first = useRef<HTMLAnchorElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => { setOpen(false); }, [pathname]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("menu-open", open);
@@ -19,6 +20,7 @@ export function Header() {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));

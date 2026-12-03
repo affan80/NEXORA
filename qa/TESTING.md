@@ -8,3 +8,11 @@
 - Visual review: desktop + mobile full-page screenshots for every route in `qa/screenshots/`
 - Found and fixed during review: header invisible on light sections (blend mode), hero headline covering a node, menu taller than viewport
 - Not yet done (honest list): keyboard/screen-reader pass with real assistive tech, Lighthouse run, real-device testing, form tested against a live endpoint (demo mode only)
+
+## Functional checks (qa/functional.mjs)
+- Empty submit: 5 required fields flagged, focus moves to the first invalid field
+- Invalid email: specific message shown
+- Valid submit, no endpoint: loading → success, labelled "Demo mode · nothing was sent"
+- Valid submit, unreachable endpoint (built with a dead URL): error state with email fallback shown
+- Menu: opens by keyboard, focus lands on first link, Escape closes and returns focus to Menu, navigating closes it
+- `npm run lint`: clean

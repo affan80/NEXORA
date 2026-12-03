@@ -67,34 +67,34 @@ export function ContactForm() {
 
   const err = (k: string) => errors[k];
   const props = (k: string) => ({ name: k, id: k, "aria-invalid": err(k) ? true : undefined, "aria-describedby": err(k) ? `${k}-e` : undefined } as const);
-  const Err = ({ k }: { k: string }) => (err(k) ? <p id={`${k}-e`} className="mt-1 text-sm font-semibold text-[#ff8a6b]">{err(k)}</p> : null);
-  const Label = ({ k, children, req }: { k: string; children: React.ReactNode; req?: boolean }) => (
+  const Err = (k: string) => (err(k) ? <p id={`${k}-e`} className="mt-1 text-sm font-semibold text-[#ff8a6b]">{err(k)}</p> : null);
+  const Label = (k: string, children: React.ReactNode, req?: boolean) => (
     <label htmlFor={k} className="mono mt-8 block text-paper/70">{children}{req && <span className="text-ember"> *</span>}</label>
   );
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate aria-busy={status === "loading"}>
       <div className="grid gap-x-8 md:grid-cols-2">
-        <div><Label k="name" req>Name</Label><input {...props("name")} autoComplete="name" className="field" /><Err k="name" /></div>
-        <div><Label k="email" req>Email</Label><input {...props("email")} type="email" autoComplete="email" className="field" /><Err k="email" /></div>
-        <div><Label k="company">Company</Label><input {...props("company")} autoComplete="organization" className="field" /></div>
-        <div><Label k="country" req>Country</Label><input {...props("country")} autoComplete="country-name" className="field" /><Err k="country" /></div>
+        <div>{Label("name", "Name", true)}<input {...props("name")} autoComplete="name" className="field" />{Err("name")}</div>
+        <div>{Label("email", "Email", true)}<input {...props("email")} type="email" autoComplete="email" className="field" />{Err("email")}</div>
+        <div>{Label("company", "Company")}<input {...props("company")} autoComplete="organization" className="field" /></div>
+        <div>{Label("country", "Country", true)}<input {...props("country")} autoComplete="country-name" className="field" />{Err("country")}</div>
         <div className="md:col-span-2">
-          <Label k="service" req>Service required</Label>
+          {Label("service", "Service required", true)}
           <select {...props("service")} defaultValue="" className="field">
             <option value="" disabled>Select a service…</option>
             {services.map((s) => <option key={s.slug} value={s.title}>{s.title}</option>)}
             <option value="Not sure yet">Not sure yet</option>
           </select>
-          <Err k="service" />
+          {Err("service")}
         </div>
         <div className="md:col-span-2">
-          <Label k="message" req>Tell us about the project</Label>
+          {Label("message", "Tell us about the project", true)}
           <textarea {...props("message")} rows={4} className="field resize-y" />
-          <Err k="message" />
+          {Err("message")}
         </div>
-        <div><Label k="budget">Budget</Label><select {...props("budget")} defaultValue={budgets[0]} className="field">{budgets.map((b) => <option key={b}>{b}</option>)}</select></div>
-        <div><Label k="timeline">Timeline</Label><select {...props("timeline")} defaultValue={timelines[0]} className="field">{timelines.map((b) => <option key={b}>{b}</option>)}</select></div>
+        <div>{Label("budget", "Budget")}<select {...props("budget")} defaultValue={budgets[0]} className="field">{budgets.map((b) => <option key={b}>{b}</option>)}</select></div>
+        <div>{Label("timeline", "Timeline")}<select {...props("timeline")} defaultValue={timelines[0]} className="field">{timelines.map((b) => <option key={b}>{b}</option>)}</select></div>
       </div>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
