@@ -12,7 +12,7 @@ export default function Contact() {
       <div className="wrap relative grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Reveal><p className="mono mb-8 flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-ember" aria-hidden="true" />Contact</p></Reveal>
-          <Headline as="h1" delay={0.4} className="display text-[clamp(3rem,9.5vw,10rem)]" lines={["Let’s make", "something", <span key="m" className="serif lowercase text-ember">matter.</span>]} />
+          <Headline as="h1" delay={0.4} className="display text-[clamp(2.16rem,5.51vw,5.0rem)]" lines={["Let’s make", "something", <span key="m" className="serif lowercase text-ember">matter.</span>]} />
           <Reveal delay={0.9} className="mt-10 max-w-md space-y-6">
             <p className="lead">Tell us what you’re trying to build. We read every enquiry, and if we’re not the right fit we’ll say so.</p>
             <p><a href={`mailto:${site.email}`} className="ul text-2xl font-bold">{site.email}</a></p>

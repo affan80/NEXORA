@@ -27,7 +27,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         <div className="wrap grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <Reveal><p className="mono mb-8"><Link href="/services/" className="ul">Services</Link> / {String(i + 1).padStart(2, "0")}</p></Reveal>
-            <Headline as="h1" delay={0.4} className="display text-[clamp(2rem,10vw,10.5rem)]" lines={s.title.split(" ").reduce<string[]>((a, w) => (a.length && (a[a.length - 1] + " " + w).length < 13 ? [...a.slice(0, -1), a[a.length - 1] + " " + w] : [...a, w]), [])} />
+            <Headline as="h1" delay={0.4} className="display text-[clamp(1.55rem,5.8vw,5.25rem)]" lines={s.title.split(" ").reduce<string[]>((a, w) => (a.length && (a[a.length - 1] + " " + w).length < 13 ? [...a.slice(0, -1), a[a.length - 1] + " " + w] : [...a, w]), [])} />
             <Reveal delay={0.7}><p className="lead mt-10 max-w-2xl">{s.intro}</p></Reveal>
           </div>
           <Reveal delay={0.5} className="lg:col-span-4">
@@ -36,7 +36,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <section className="on-ink bg-ink py-20 text-paper md:py-32">
+      <section className="on-ink bg-ink py-20 text-paper md:py-24">
         <div className="wrap grid gap-12 md:grid-cols-12">
           <Headline className="display h-lg md:col-span-4" lines={["What we", <span key="d" className="serif lowercase text-ember">do</span>]} />
           <ul className="grid gap-x-10 md:col-span-8 md:grid-cols-2">
@@ -47,7 +47,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <section className="py-20 md:py-32">
+      <section className="py-20 md:py-24">
         <div className="wrap">
           <Headline className="display h-lg mb-14" lines={["How we", <span key="a" className="serif lowercase">approach it</span>]} />
           <ul className="grid gap-6 md:grid-cols-3">

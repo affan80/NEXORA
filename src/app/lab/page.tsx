@@ -15,7 +15,7 @@ export default function Lab() {
       <PageHero eyebrow="The Lab" lines={["Work in", <span key="p" className="serif lowercase text-ember">progress.</span>]} lead="We don’t have client case studies yet. We have curiosity. Here’s what we’re building and testing, labelled honestly." />
       <div className="border-y border-ink py-3"><Marquee items={["Concept", "Prototype", "In progress", "Internal use", "Open source"]} /></div>
 
-      <section className="py-20 md:py-32">
+      <section className="py-20 md:py-24">
         <div className="wrap"><LabGrid /></div>
       </section>
 

@@ -24,7 +24,7 @@ export default function Team() {
                 <Reveal className="md:sticky md:top-28"><div className="aspect-[4/5] overflow-hidden rounded-3xl"><Portrait m={m} /></div></Reveal>
               </div>
               <div className={`md:col-span-7 ${i % 2 ? "md:order-1" : "md:col-start-6"}`}>
-                <Reveal><span className="display text-[clamp(5rem,16vw,15rem)] leading-[0.8] text-ember">{m.id}</span></Reveal>
+                <Reveal><span className="display text-[clamp(3.6rem,9.28vw,7.5rem)] leading-[0.8] text-ember">{m.id}</span></Reveal>
                 <Reveal delay={0.1}><h2 className="display h-lg mt-6">{m.name}</h2></Reveal>
                 <Reveal delay={0.15}><p className="mono mt-5">{m.role}</p><p className="serif mt-3 text-3xl md:text-4xl">{m.specialization}</p></Reveal>
                 <Reveal delay={0.2}><p className="lead mt-8 max-w-xl">{m.bio}</p></Reveal>

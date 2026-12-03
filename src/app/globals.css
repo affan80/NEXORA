@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #eeeae1;
-  --ink: #0d0d0b;
-  --ember: #ff4a1c;
-  --cobalt: #2338ff;
-  --mist: #d8d3c6;
+  --paper: #f4f6f9;
+  --ink: #0b0f17;
+  --ember: #2f6bff;
+  --cobalt: #0b0f17;
+  --mist: #e4e9f0;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -16,13 +16,14 @@
   --color-cobalt: var(--cobalt);
   --color-mist: var(--mist);
   --font-display: var(--f-display);
-  --font-serif: var(--f-serif);
-  --font-mono: var(--f-mono);
+    --font-mono: var(--f-mono);
 }
 
 html { scroll-behavior: smooth; background: var(--paper); }
 body {
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: linear-gradient(to right, rgba(11,15,23,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,15,23,0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
   color: var(--ink);
   font-family: var(--f-display), system-ui, sans-serif;
   overflow-x: clip;
@@ -38,18 +39,17 @@ body {
 /* Type */
 .display {
   font-family: var(--f-display), system-ui, sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.045em;
-  line-height: 0.84;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
-.serif { font-family: var(--f-serif), serif; font-style: italic; font-weight: 400; text-transform: none; letter-spacing: -0.02em; }
+.serif { font-family: var(--f-mono), monospace; font-style: normal; font-weight: 500; letter-spacing: -0.03em; }
 .mono { font-family: var(--f-mono), monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.h-mega { font-size: clamp(3.1rem, 12.5vw, 14rem); }
-.h-xl { font-size: clamp(2rem, 9vw, 9.5rem); }
-.h-lg { font-size: clamp(2.2rem, 6vw, 6rem); }
-.h-md { font-size: clamp(1.6rem, 3.4vw, 3.2rem); line-height: 0.95; }
-.lead { font-size: clamp(1.1rem, 1.6vw, 1.5rem); line-height: 1.45; font-weight: 500; letter-spacing: -0.01em; }
+.h-mega { font-size: clamp(2.7rem,7.25vw,7rem); }
+.h-xl { font-size: clamp(1.55rem,5.22vw,4.75rem); }
+.h-lg { font-size: clamp(1.58rem,3.48vw,3.0rem); }
+.h-md { font-size: clamp(1.35rem, 2.2vw, 1.9rem); line-height: 0.95; }
+.lead { font-size: clamp(1rem, 1.2vw, 1.2rem); line-height: 1.6; font-weight: 400; letter-spacing: -0.01em; }
 
 /* Reveals (only hidden when JS is present) */
 .js .rv { opacity: 0; transform: translateY(40px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--d, 0s); }

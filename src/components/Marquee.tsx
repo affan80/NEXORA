@@ -3,8 +3,8 @@ export function Marquee({ items, className = "" }: { items: string[]; className?
     <div key={k} className="flex shrink-0 items-center" aria-hidden={k === "b" ? true : undefined}>
       {items.map((t, i) => (
         <span key={i} className="flex items-center">
-          <span className="display px-6 text-[clamp(2.4rem,7vw,6.5rem)]">{t}</span>
-          <span className="text-ember text-[clamp(1.5rem,4vw,3.5rem)]" aria-hidden="true">✺</span>
+          <span className="display px-6 text-[clamp(1.73rem,4.06vw,3.25rem)]">{t}</span>
+          <span className="text-ember text-[clamp(1.55rem,2.32vw,1.75rem)]" aria-hidden="true">✺</span>
         </span>
       ))}
     </div>

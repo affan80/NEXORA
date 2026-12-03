@@ -6,7 +6,7 @@ export function Portrait({ m, className = "" }: { m: Member; className?: string 
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={m.photo} alt={`Portrait of ${m.name}`} className={`h-full w-full object-cover ${className}`} loading="lazy" />;
   }
-  const light = m.tone === "#0D0D0B" ? "#eeeae1" : "#0d0d0b";
+  const light = m.tone === "#0B0F17" ? "#f4f6f9" : "#0b0f17";
   return (
     <svg viewBox="0 0 400 500" role="img" aria-label={`Photo placeholder for ${m.name}`} className={`h-full w-full ${className}`} preserveAspectRatio="xMidYMid slice">
       <rect width="400" height="500" fill={m.tone} />

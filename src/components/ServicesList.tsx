@@ -43,7 +43,7 @@ export function ServicesList() {
                 <span className="flex min-w-0 items-baseline gap-4 md:gap-10">
                   <span className="mono w-7 shrink-0 md:w-10">{String(i + 1).padStart(2, "0")}</span>
                   <span className="min-w-0">
-                    <span className="display block text-[clamp(1.9rem,6.2vw,6.5rem)] transition-transform duration-500 group-hover:translate-x-4 group-focus-visible:translate-x-4">{s.title}</span>
+                    <span className="display block text-[clamp(1.55rem,3.6vw,3.25rem)] transition-transform duration-500 group-hover:translate-x-4 group-focus-visible:translate-x-4">{s.title}</span>
                     <span className="mt-2 block max-w-xl text-base font-medium text-ink/70 md:hidden">{s.short}</span>
                   </span>
                 </span>

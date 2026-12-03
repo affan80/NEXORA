@@ -5,7 +5,7 @@ const tone: Record<LabStatus, string> = {
   Prototype: "border-ink text-ink",
   "In progress": "border-ember bg-ember/15 text-ink",
   "Internal use": "border-ink bg-ink text-paper",
-  "Open source": "border-cobalt bg-cobalt text-paper",
+  "Open source": "border-cobalt bg-[#1a2233] text-paper",
 };
 
 export function StatusBadge({ status }: { status: LabStatus }) {

@@ -8,7 +8,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = { title: "Services", description: "Web, software, mobile, cybersecurity, AI, cloud, design and consulting from one multidisciplinary team." };
 
-const tones = ["bg-paper text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-cobalt text-paper", "bg-mist text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-paper text-ink"];
+const tones = ["bg-paper text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-[#1a2233] text-paper", "bg-mist text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-paper text-ink"];
 
 export default function Services() {
   return (
@@ -17,7 +17,7 @@ export default function Services() {
       <section className="pb-24" aria-label="All services">
         {services.map((s, i) => (
           <article key={s.slug} className={`stack-card ${tones[i]} rounded-t-[2rem] border-t border-current/20`} style={{ "--top": `${i * 0.6}rem` } as React.CSSProperties}>
-            <div className="wrap grid min-h-[78svh] gap-8 py-10 md:grid-cols-12 md:py-14">
+            <div className="wrap grid min-h-[60svh] gap-8 py-10 md:grid-cols-12 md:py-14">
               <div className="flex flex-col justify-between md:col-span-7">
                 <span className="mono">{String(i + 1).padStart(2, "0")} / 08</span>
                 <div className="my-10">

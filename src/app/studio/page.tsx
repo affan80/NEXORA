@@ -27,16 +27,16 @@ export default function Studio() {
     <>
       <PageHero eyebrow="Studio" lines={["Five of us.", <span key="a" className="serif lowercase text-ember">One</span>, "team."]} lead="A small studio on purpose. Everyone you speak to is someone who will work on your project." />
 
-      <section className="py-20 md:py-40">
+      <section className="py-20 md:py-28">
         <div className="wrap max-w-6xl">
           <ScrollText
-            className="display text-[clamp(1.9rem,5vw,5.2rem)] leading-[1] tracking-[-0.035em]"
+            className="display text-[clamp(1.55rem,2.9vw,2.6rem)] leading-[1] tracking-[-0.035em]"
             text="Most technology projects pass through a chain of specialists who never speak. The designer hands off to the developer, who hands off to a tester, who hands off to whoever runs the servers. Context gets lost at every step. We started NEXORA to take the walls down."
           />
         </div>
       </section>
 
-      <section className="on-ink bg-ink py-24 text-paper md:py-40">
+      <section className="on-ink bg-ink py-24 text-paper md:py-28">
         <div className="wrap grid gap-16 lg:grid-cols-2">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal><p className="mono mb-6">Five strengths, one core</p></Reveal>
@@ -56,7 +56,7 @@ export default function Studio() {
         </div>
       </section>
 
-      <section className="py-24 md:py-40">
+      <section className="py-20 md:py-28">
         <div className="wrap grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Reveal><p className="mono mb-6">Where we are today</p></Reveal>
@@ -69,7 +69,7 @@ export default function Studio() {
         </div>
       </section>
 
-      <section className="bg-mist py-24 md:py-40">
+      <section className="bg-mist py-20 md:py-28">
         <div className="wrap">
           <Headline className="display h-xl mb-16" lines={["How we", <span key="p" className="serif lowercase">behave</span>]} />
           <ul className="grid gap-px bg-ink/80 md:grid-cols-2">

@@ -25,7 +25,7 @@ export function TeamRoster() {
                 >
                   <span className="flex min-w-0 items-baseline gap-4 md:gap-10">
                     <span className="mono w-7 shrink-0 text-paper/60">{m.id}</span>
-                    <span className={`display text-[clamp(2rem,6.5vw,6.5rem)] transition-colors duration-500 ${isOpen ? "text-ember" : "group-hover:text-ember"}`}>{m.name}</span>
+                    <span className={`display text-[clamp(1.55rem,3.77vw,3.25rem)] transition-colors duration-500 ${isOpen ? "text-ember" : "group-hover:text-ember"}`}>{m.name}</span>
                   </span>
                   <span className="serif hidden shrink-0 text-xl text-paper/70 md:block lg:text-3xl">{m.specialization}</span>
                 </button>

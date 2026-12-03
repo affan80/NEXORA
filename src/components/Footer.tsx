@@ -31,7 +31,7 @@ export function Footer() {
             </div>
           </nav>
         </div>
-        <div className="display mt-20 select-none text-[clamp(4rem,23vw,26rem)] leading-[0.75] text-paper/95" aria-hidden="true">
+        <div className="display mt-20 select-none text-[clamp(2.88rem,13.34vw,13.0rem)] leading-[0.75] text-paper/95" aria-hidden="true">
           {site.name}<span className="text-ember">.</span>
         </div>
         <p className="mono mt-8 flex flex-wrap justify-between gap-2 border-t border-paper/15 pt-5 text-paper/50">

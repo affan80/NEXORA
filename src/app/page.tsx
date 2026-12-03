@@ -42,12 +42,12 @@ export default function Home() {
       </div>
 
       {/* STUDIO */}
-      <section className="py-24 md:py-44">
+      <section className="py-20 md:py-28">
         <div className="wrap grid gap-10 md:grid-cols-12">
           <Reveal className="md:col-span-3"><p className="mono">( 01 ) The studio</p></Reveal>
           <div className="md:col-span-9">
             <ScrollText
-              className="display text-[clamp(1.9rem,4.6vw,4.8rem)] leading-[1] tracking-[-0.035em]"
+              className="display text-[clamp(1.55rem,2.67vw,2.4rem)] leading-[1] tracking-[-0.035em]"
               text="We are five people with five different strengths, and one rule: nobody throws work over a wall. The person who designs it talks to the person who builds it, who talks to the person trying to break it. That is how things end up both beautiful and solid."
             />
             <Reveal className="mt-10"><Link href="/studio/" className="btn text-lg">Read our story →</Link></Reveal>
@@ -78,7 +78,7 @@ export default function Home() {
       </section>
 
       {/* LAB */}
-      <section className="py-24 md:py-44">
+      <section className="py-20 md:py-28">
         <div className="wrap">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -95,7 +95,7 @@ export default function Home() {
       </section>
 
       {/* TEAM */}
-      <section className="on-ink bg-ink py-24 text-paper md:py-44">
+      <section className="on-ink bg-ink py-24 text-paper md:py-28">
         <div className="wrap">
           <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
             <Headline className="display h-xl" lines={["Five people.", <span key="t" className="serif lowercase text-ember">One table.</span>]} />

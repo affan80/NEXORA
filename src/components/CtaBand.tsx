@@ -5,7 +5,7 @@ import { site } from "@/content/site";
 export function CtaBand({ tone = "ember" }: { tone?: "ember" | "ink" }) {
   const cls = tone === "ember" ? "bg-ember text-ink" : "on-ink bg-ink text-paper";
   return (
-    <section className={`${cls} py-24 md:py-40`}>
+    <section className={`${cls} py-20 md:py-28`}>
       <div className="wrap">
         <Headline className="display h-xl" lines={["Let’s make", "something", <span key="m" className="serif lowercase">matter.</span>]} />
         <Reveal className="mt-12 flex flex-wrap items-center gap-6">
