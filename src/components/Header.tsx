@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/content/site";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   const pathname = usePathname();
@@ -26,13 +27,14 @@ export function Header() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 ${open ? "" : "mix-blend-difference"}`}>
-      <div className={`wrap flex items-center justify-between py-5 transition-colors duration-500 ${open ? "text-paper" : "text-white"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${open ? "on-ink text-paper" : "border-b border-ink/10 bg-paper/80 text-ink backdrop-blur-md"}`}>
+      <div className={`wrap flex items-center justify-between py-3 `}>
         <Link href="/" className="display text-2xl tracking-tight" aria-label={`${site.name} home`}>
           {site.name}<span className="text-ember">.</span>
         </Link>
-        <div className="flex items-center gap-3">
-          <Link href="/contact/" className="mono hidden rounded-full border border-current px-5 py-3 transition-colors hover:bg-white hover:text-black sm:inline-block">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+          <Link href="/contact/" className="mono hidden rounded-full border border-current px-5 py-3 transition-colors hover:bg-ink hover:text-paper sm:inline-block">
             Start a project
           </Link>
           <button

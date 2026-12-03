@@ -37,7 +37,7 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="border-y border-ink bg-ink py-4 text-paper">
+      <div className="on-ink border-y border-ink bg-ink py-4 text-paper">
         <Marquee items={["Web", "Software", "Mobile", "Security", "AI", "Cloud", "Design", "Consulting"]} />
       </div>
 

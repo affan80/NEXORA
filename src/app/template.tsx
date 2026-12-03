@@ -20,7 +20,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div ref={curtain} className="curtain fixed inset-0 z-[90] place-items-center bg-ink text-paper" aria-hidden="true">
+      <div ref={curtain} className="on-ink curtain fixed inset-0 z-[90] place-items-center bg-ink text-paper" aria-hidden="true">
         <span className="display text-4xl tracking-tight">{site.name}<span className="text-ember">.</span></span>
       </div>
       <div ref={page}>{children}</div>

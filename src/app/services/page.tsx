@@ -8,7 +8,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = { title: "Services", description: "Web, software, mobile, cybersecurity, AI, cloud, design and consulting from one multidisciplinary team." };
 
-const tones = ["bg-paper text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-[#1a2233] text-paper", "bg-mist text-ink", "bg-ember text-ink", "bg-ink text-paper", "bg-paper text-ink"];
+const tones = ["bg-paper text-ink", "bg-ember text-ink", "on-ink bg-ink text-paper", "on-ink bg-[#1a2233] text-paper", "bg-mist text-ink", "bg-ember text-ink", "on-ink bg-ink text-paper", "bg-paper text-ink"];
 
 export default function Services() {
   return (
