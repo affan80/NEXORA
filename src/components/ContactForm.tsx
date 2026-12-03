@@ -69,7 +69,7 @@ export function ContactForm() {
   const props = (k: string) => ({ name: k, id: k, "aria-invalid": err(k) ? true : undefined, "aria-describedby": err(k) ? `${k}-e` : undefined } as const);
   const Err = (k: string) => (err(k) ? <p id={`${k}-e`} className="mt-1 text-sm font-semibold text-[#ff8a6b]">{err(k)}</p> : null);
   const Label = (k: string, children: React.ReactNode, req?: boolean) => (
-    <label htmlFor={k} className="mono mt-8 block text-paper/70">{children}{req && <span className="text-ember"> *</span>}</label>
+    <label htmlFor={k} className="mono mt-8 block opacity-70">{children}{req && <span className="text-ember"> *</span>}</label>
   );
 
   return (
@@ -99,15 +99,15 @@ export function ContactForm() {
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
       <div className="mt-10 flex flex-wrap items-center gap-6">
-        <button type="submit" disabled={status === "loading"} className="btn btn-ember text-lg disabled:opacity-60">
-          {status === "loading" ? (<><span className="h-4 w-4 animate-spin rounded-full border-2 border-ink border-t-transparent" aria-hidden="true" />Sending…</>) : "Send enquiry →"}
+        <button type="submit" disabled={status === "loading"} className="btn btn-solid px-6 py-3.5 disabled:opacity-60">
+          {status === "loading" ? (<><span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />Sending…</>) : "Send enquiry →"}
         </button>
-        <p className="mono max-w-xs text-paper/50">We only use your details to reply. See our <a className="ul text-paper" href="/privacy/">privacy policy</a>.</p>
+        <p className="mono max-w-xs opacity-60">We only use your details to reply. See our <a className="ul font-medium" href="/privacy/">privacy policy</a>.</p>
       </div>
       <div aria-live="assertive" className="mt-6">
         {status === "error" && <p role="alert" className="rounded-xl border border-[#ff8a6b] p-4 font-semibold text-[#ffb5a0]">{msg}</p>}
       </div>
-      {demo && <p className="mono mt-4 text-paper/40">Demo mode: set NEXT_PUBLIC_FORM_ENDPOINT to deliver enquiries.</p>}
+      {demo && <p className="mono mt-4 opacity-50">Demo mode: set NEXT_PUBLIC_FORM_ENDPOINT to deliver enquiries.</p>}
     </form>
   );
 }

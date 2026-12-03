@@ -1,9 +1,9 @@
 import type { LabStatus } from "@/content/lab";
 
 const tone: Record<LabStatus, string> = {
-  Concept: "border-dashed border-ink/60 text-ink/70",
-  Prototype: "border-ink text-ink",
-  "In progress": "border-ember bg-ember/15 text-ink",
+  Concept: "border-dashed border-ink/60 bg-paper text-ink/80",
+  Prototype: "border-ink bg-paper text-ink",
+  "In progress": "border-ember bg-paper text-ink shadow-[inset_0_0_0_99px_color-mix(in_srgb,var(--ember)_14%,transparent)]",
   "Internal use": "border-ink bg-ink text-paper",
   "Open source": "border-[#1a2233] bg-[#1a2233] text-white",
 };

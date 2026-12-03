@@ -34,11 +34,11 @@ Static sites have no server, so the form posts JSON to `NEXT_PUBLIC_FORM_ENDPOIN
 
 ## Design system (short)
 
-- **Colour:** one hue only (slate-ice, ~222°). Light: paper `#E8EBF0`, ink `#121826`, accent `#44516F`. Dark: paper `#0D111A`, ink `#E4E8F0`, accent `#9FAAC4`. Edit the tokens at the top of `src/app/globals.css`
-- **Type:** Space Grotesk (display + body), JetBrains Mono (HUD labels). Inspired by the cold, blueprint-to-solid feel of igloo.inc
-- **Principles:** oversized editorial type · masked line reveals · section colour changes as "scenes" · sticky stacking cards · one custom animated visual (five disciplines → one core) · restraint with motion
-- **Motion:** GSAP for hero, page curtain and scroll text; CSS for reveals and sticky stacks. No custom cursor (usability) and no WebGL (weight). `prefers-reduced-motion` disables all of it.
-- **Headline options:** "Ideas deserve better engineering." (used) · "Built properly, by five." · "Five minds. One build." · "Make it work. Make it last." · "We make technology matter."
+- **Look:** modern SaaS: soft aurora gradients, glass cards with cursor-following spotlight borders, bento grids, a floating-glass navbar with a services mega-menu, gradient accent text
+- **Colour:** neutral ramp + one indigo→violet brand gradient. Light: paper `#F7F8FC`, ink `#0A0E1F`, accent `#4F46E5`. Dark: paper `#05070F`, accent `#8B93FF`. Edit the tokens at the top of `src/app/globals.css`
+- **Type:** Inter (display + body), JetBrains Mono (labels)
+- **Motion:** Lenis inertial scrolling synced to GSAP · ScrollTrigger timeline · pointer-tilt hero · CSS reveals. `prefers-reduced-motion` disables all of it
+- **Page sections:** hero + product mock → tech marquee → pillars → services bento → scroll timeline → engagement models → lab → team → FAQ → CTA
 
 ## Honesty rules built in
 No invented clients, testimonials, stats or products. Lab statuses are `Concept | Prototype | In progress | Internal use | Open source`. Sample entries are flagged "Sample entry" while `showPlaceholderNotices` is true.

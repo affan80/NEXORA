@@ -2,86 +2,111 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { nav, site } from "@/content/site";
+import { services } from "@/content/services";
+import { serviceIcons } from "./serviceIcons";
 import { ThemeToggle } from "./ThemeToggle";
+
+const links = nav.filter((n) => n.href !== "/");
 
 export function Header() {
   const pathname = usePathname();
-  // menu is open only for the path it was opened on, so navigating closes it
-  const [openAt, setOpenAt] = useState<string | null>(null);
+  const [openAt, setOpenAt] = useState<string | null>(null);   // mobile drawer (closes on navigation)
+  const [megaAt, setMegaAt] = useState<string | null>(null);   // services dropdown (closes on navigation)
+  const [scrolled, setScrolled] = useState(false);
   const open = openAt === pathname;
-  const setOpen = (v: boolean | ((o: boolean) => boolean)) => setOpenAt((cur) => ((typeof v === "function" ? v(cur === pathname) : v) ? pathname : null));
-  const first = useRef<HTMLAnchorElement>(null);
+  const mega = megaAt === pathname;
   const btn = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("menu-open", open);
+    if (open) window.__lenis?.stop(); else window.__lenis?.start();
     document.body.style.overflow = open ? "hidden" : "";
-    if (open) first.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenAt(null); setMegaAt(null); if (open) btn.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => pathname.startsWith(href);
+  const showMega = (v: boolean) => { clearTimeout(closeTimer.current); if (v) setMegaAt(pathname); else closeTimer.current = setTimeout(() => setMegaAt(null), 120); };
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${open ? "on-ink text-paper" : "border-b border-ink/10 bg-paper/80 text-ink backdrop-blur-md"}`}>
-      <div className={`wrap flex items-center justify-between py-3 `}>
-        <Link href="/" className="display text-2xl tracking-tight" aria-label={`${site.name} home`}>
-          {site.name}<span className="text-ember">.</span>
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+      <div className={`mx-auto flex max-w-[1280px] items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-500 sm:px-4 ${scrolled || open ? "border-line bg-paper/75 shadow-[0_10px_40px_-18px_rgba(10,14,31,0.35)] backdrop-blur-xl" : "border-transparent bg-transparent"}`}>
+        <Link href="/" className="flex items-center gap-2.5 pl-1" aria-label={`${site.name} home`}>
+          <span className="grid h-8 w-8 place-items-center rounded-[0.6rem] bg-gradient-to-br from-ember to-[var(--ember-2)] text-[0.95rem] font-bold text-white shadow-[0_6px_18px_-6px_var(--ember)]" aria-hidden="true">N</span>
+          <span className="display text-[1.15rem] tracking-tight">{site.name}</span>
         </Link>
-        <div className="flex items-center gap-2 sm:gap-3">
+
+        <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+          {links.map((n) =>
+            n.href === "/services/" ? (
+              <div key={n.href} className="relative" onPointerEnter={() => showMega(true)} onPointerLeave={() => showMega(false)}>
+                <Link href={n.href} className="nav-link inline-flex items-center gap-1" aria-expanded={mega} aria-haspopup="true" aria-current={isActive(n.href) ? "page" : undefined} onFocus={() => showMega(true)}>
+                  {n.label}<ChevronDown size={14} className={`transition-transform duration-300 ${mega ? "rotate-180" : ""}`} aria-hidden="true" />
+                </Link>
+                <div data-open={mega} className="mega absolute left-1/2 top-full w-[40rem] -translate-x-1/2 pt-3" inert={!mega}>
+                  <div className="rounded-2xl border border-line bg-paper/95 p-3 shadow-[0_30px_80px_-20px_rgba(10,14,31,0.45)] backdrop-blur-2xl">
+                    <ul className="grid grid-cols-2 gap-1">
+                      {services.map((s) => {
+                        const Icon = serviceIcons[s.slug];
+                        return (
+                          <li key={s.slug}>
+                            <Link href={`/services/${s.slug}/`} className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-ink/[0.05]" onBlur={() => showMega(false)}>
+                              <span className="icon-tile !h-10 !w-10 shrink-0 transition-transform duration-300 group-hover:scale-105"><Icon size={18} aria-hidden="true" /></span>
+                              <span><span className="block text-[0.92rem] font-semibold tracking-tight">{s.title}</span><span className="mt-0.5 block text-[0.8rem] leading-snug opacity-60">{s.short.split(",")[0].replace(/\.$/, "")}</span></span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <Link href="/services/" className="mt-2 flex items-center justify-between rounded-xl bg-ink/[0.04] px-4 py-3 text-sm font-medium transition-colors hover:bg-ink/[0.08]">
+                      Explore all services <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : n.href === "/contact/" ? null : (
+              <Link key={n.href} href={n.href} className="nav-link" aria-current={isActive(n.href) ? "page" : undefined}>{n.label}</Link>
+            ),
+          )}
+        </nav>
+
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/contact/" className="mono hidden rounded-full border border-current px-5 py-3 transition-colors hover:bg-ink hover:text-paper sm:inline-block">
-            Start a project
-          </Link>
-          <button
-            ref={btn}
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="site-menu"
-            className="mono flex items-center gap-3 rounded-full border border-current px-5 py-3"
-          >
-            <span>{open ? "Close" : "Menu"}</span>
-            <span className="relative block h-2.5 w-5" aria-hidden="true">
-              <span className={`absolute left-0 h-[1.5px] w-full bg-current transition-all duration-500 ${open ? "top-1/2 rotate-45" : "top-0"}`} />
-              <span className={`absolute left-0 h-[1.5px] w-full bg-current transition-all duration-500 ${open ? "top-1/2 -rotate-45" : "bottom-0"}`} />
-            </span>
+          <Link href="/contact/" className="btn btn-solid btn-sm max-sm:!hidden">Start a project <ArrowRight size={15} aria-hidden="true" /></Link>
+          <button ref={btn} onClick={() => setOpenAt(open ? null : pathname)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"} className="tt lg:!hidden">
+            {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      <div id="site-menu" className="menu-panel on-ink fixed inset-0 -z-10 overflow-y-auto bg-ink text-paper" aria-hidden={!open} inert={!open}>
-        <div className="wrap flex min-h-full flex-col justify-between gap-10 pb-8 pt-28">
-          <nav aria-label="Primary">
-            <ul className="navlist">
-              {nav.map((n, i) => (
-                <li key={n.href} className="border-b border-paper/15">
-                  <Link
-                    ref={i === 0 ? first : undefined}
-                    href={n.href}
-                    aria-current={isActive(n.href) ? "page" : undefined}
-                    className="navitem flex items-baseline justify-between gap-4 py-2 md:py-3"
-                  >
-                    <span className="flex items-baseline gap-4 md:gap-8">
-                      <span className="mono w-6 text-paper/50">{String(i).padStart(2, "0")}</span>
-                      <span className="ln"><span style={{ "--d": `${i * 0.06}s` } as React.CSSProperties} className="display block text-[clamp(2.4rem,min(9vw,11.5vh),8rem)]">{n.label}</span></span>
-                    </span>
-                    <span className="serif hidden text-2xl text-paper/60 sm:block">{n.hint}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-            <Link href="/contact/" className="btn btn-ember w-fit text-lg">Start a project →</Link>
-            <div className="mono flex flex-wrap gap-x-8 gap-y-3 text-paper/70">
-              <a href={`mailto:${site.email}`} className="ul">{site.email}</a>
-              {site.socials.map((s) => (<a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="ul">{s.label}</a>))}
-            </div>
-          </div>
+      <div id="site-menu" className="drawer mx-auto mt-2 max-w-[1280px] overflow-y-auto rounded-2xl border border-line bg-paper/95 p-4 shadow-2xl backdrop-blur-2xl lg:hidden" style={{ maxHeight: "calc(100svh - 5.5rem)" }} aria-hidden={!open} inert={!open}>
+        <ul className="space-y-1">
+          {nav.map((n) => (
+            <li key={n.href}>
+              <Link href={n.href} aria-current={n.href === "/" ? (pathname === "/" ? "page" : undefined) : isActive(n.href) ? "page" : undefined} className="flex items-center justify-between rounded-xl px-4 py-3.5 text-lg font-medium transition-colors hover:bg-ink/[0.05] aria-[current=page]:bg-ink/[0.06]">
+                {n.label}<span className="mono opacity-50">{n.hint}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/contact/" className="btn btn-solid mt-3 w-full">Start a project <ArrowRight size={16} aria-hidden="true" /></Link>
+        <div className="mono mt-4 flex flex-wrap gap-x-6 gap-y-2 px-1 opacity-60">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          {site.socials.map((s) => (<a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>))}
         </div>
       </div>
     </header>
